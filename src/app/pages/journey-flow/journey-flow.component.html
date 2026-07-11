@@ -1,0 +1,119 @@
+<div class="journey-root">
+  <!-- grid de fundo -->
+  <div class="bg-grid"></div>
+
+  <!-- topbar -->
+  <div class="topbar">
+    <button class="back-btn" (click)="handleBack()" aria-label="Voltar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M15 18l-6-6 6-6" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="topbar-text">
+      <p class="eyebrow">Etapa {{ step() + 1 }} de {{ steps.length }}</p>
+      <h2 class="title">{{ steps[step()].label }}</h2>
+    </div>
+  </div>
+
+  <!-- stepper -->
+  <div class="stepper-wrap">
+    <div class="stepper-row">
+      @for (s of steps; track s.id; let i = $index; let last = $last) {
+        <div class="stepper-item" [class.last]="last">
+          <div
+            class="stepper-dot"
+            [class.done]="isDone(i)"
+            [class.active]="isActive(i)"
+          >
+            @if (isDone(i)) {
+              <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+                <path d="M1 5L4.5 8.5L11 1" stroke="#050f0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            } @else {
+              {{ s.short }}
+            }
+          </div>
+          @if (!last) {
+            <div class="stepper-line" [class.filled]="isDone(i)"></div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+    </div>
+  </div>
+
+  <!-- conteúdo da etapa -->
+  <div class="step-content">
+    @switch (step()) {
+      @case (0) {
+        <app-step-checkin
+          [checkedIn]="checkedIn()"
+          (checkedInChange)="onCheckedInChange($event)"
+        />
+      }
+      @case (1) {
+        <app-step-bafometro
+          [bafometroFile]="bafometroFile()"
+          (bafometroFileChange)="onBafometroFileChange($event)"
+        />
+      }
+      @case (2) {
+        <app-step-checklist
+          [checklist]="checklistEntrada()"
+          (checklistChange)="onChecklistEntradaChange($event)"
+        />
+      }
+      @case (3) {
+        <app-step-coleta
+          [pontosColetados]="pontosColetados()"
+          [fotosPonto]="fotosPonto()"
+          [observacoes]="observacoesColeta()"
+          (pontosColetadosChange)="onPontosColetadosChange($event)"
+          (fotosPontoChange)="onFotosPontoChange($event)"
+          (observacoesChange)="onObservacoesColetaChange($event)"
+        />
+      }
+      @case (4) {
+        <app-step-checklist-retorno
+          [checklist]="checklistRetorno()"
+          (checklistChange)="onChecklistRetornoChange($event)"
+        />
+      }
+      @case (5) {
+        <app-step-manutencao
+          [checklistEntrada]="checklistEntrada()"
+          [checklistRetorno]="checklistRetorno()"
+          [tipoDefeito]="tipoDefeito()"
+          [descricaoDefeito]="descricaoDefeito()"
+          (tipoDefeitoChange)="onTipoDefeitoChange($event)"
+          (descricaoDefeitoChange)="onDescricaoDefeitoChange($event)"
+        />
+      }
+      @default {
+        <div class="placeholder">Etapa em construção…</div>
+      }
+    }
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-wrap">
+    <button
+      class="cta-btn"
+      [class.enabled]="canAdvance()"
+      [disabled]="!canAdvance()"
+      (click)="handleNext()"
+    >
+      @if (step() === steps.length - 1) {
+        Finalizar Jornada
+      } @else {
+        Próximo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      }
+    </button>
+  </div>
+</div>

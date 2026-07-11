@@ -1,0 +1,20 @@
+<nav class="bottom-nav">
+  @for (item of navItems; track item.id) {
+    <button
+      (click)="onChange.emit(item.id)"
+      class="bottom-nav__item"
+      [style.background]="active === item.id ? 'rgba(57,255,20,0.08)' : 'transparent'"
+      [style.border]="active === item.id ? '1px solid rgba(57,255,20,0.2)' : '1px solid transparent'"
+    >
+      <lui-icon
+        [name]="item.icon"
+        [size]="20"
+        [color]="iconColor(item)"
+        [glow]="active === item.id"
+      ></lui-icon>
+      <span class="bottom-nav__label" [style.color]="iconColor(item)">
+        {{ item.label }}
+      </span>
+    </button>
+  }
+</nav>

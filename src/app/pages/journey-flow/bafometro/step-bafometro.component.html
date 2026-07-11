@@ -1,0 +1,48 @@
+<div class="bafometro-wrap">
+  <div class="info-card">
+    <span class="dot"></span>
+    <p class="info-label">Motorista Legal — Bafômetro</p>
+  </div>
+
+  <div class="hint-card">
+    <p class="hint-text">
+      Envie a foto ou PDF do comprovante de bafômetro negativo para continuar.
+      Este registro é obrigatório por lei.
+    </p>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    accept="image/*,.pdf"
+    (change)="onFileSelected($event)"
+    class="hidden-input"
+  />
+
+  @if (bafometroFile) {
+    <div class="uploaded-card">
+      <div class="uploaded-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="uploaded-title">Comprovante enviado!</p>
+      <p class="uploaded-name">{{ bafometroFile.name }}</p>
+      <button class="swap-btn" (click)="triggerFileInput()">Trocar arquivo</button>
+    </div>
+  } @else {
+    <button class="dropzone" (click)="triggerFileInput()">
+      <div class="dropzone-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke="#39ff14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 8l-5-5-5 5" stroke="#39ff14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 3v12" stroke="#39ff14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="dropzone-text">
+        <p class="dropzone-title">Enviar Comprovante</p>
+        <p class="dropzone-subtitle">Foto ou PDF aceitos</p>
+      </div>
+    </button>
+  }
+</div>

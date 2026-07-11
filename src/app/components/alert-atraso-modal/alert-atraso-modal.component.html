@@ -1,0 +1,25 @@
+@if (isOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card modal-card--warning">
+      <div class="modal-icon-wrap">
+        <div class="modal-icon-circle modal-icon-circle--warning">
+          <lui-icon name="clock" [size]="32" color="#faa500"></lui-icon>
+        </div>
+      </div>
+
+      <h3 class="modal-title">Alerta de Atraso</h3>
+
+      <div class="modal-message modal-message--warning">
+        <p>
+          Avisaremos ao setor de tráfego sobre o atraso para que possam gerenciar a
+          situação adequadamente.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button (click)="onCancel.emit()" class="btn btn--secondary">Cancelar</button>
+        <button (click)="onConfirm.emit()" class="btn btn--warning">Enviar</button>
+      </div>
+    </div>
+  </div>
+}

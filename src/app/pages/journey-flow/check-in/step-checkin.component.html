@@ -1,0 +1,65 @@
+<div class="checkin-wrap">
+  <!-- label -->
+  <div class="info-card">
+    <span class="dot"></span>
+    <p class="info-label">Resumo do Turno</p>
+  </div>
+
+  <!-- grid de resumo -->
+  <div class="resumo-grid">
+    @for (item of resumo; track item.label) {
+      <div class="resumo-card">
+        <div class="resumo-head">
+          @switch (item.icon) {
+            @case ('truck') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10 17h4V5H2v12h3M10 17a2 2 0 11-4 0m4 0a2 2 0 10-4 0m10 0a2 2 0 11-4 0m4 0a2 2 0 10-4 0m4 0h2v-3.34a2 2 0 00-.4-1.2l-2.3-3.06a2 2 0 00-1.6-.8H14" stroke="#39ff14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            }
+            @case ('route') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="19" r="3" stroke="#39ff14" stroke-width="1.6"/><circle cx="18" cy="5" r="3" stroke="#39ff14" stroke-width="1.6"/><path d="M9 19h8a3 3 0 003-3v0a3 3 0 00-3-3H7a3 3 0 01-3-3v0a3 3 0 013-3h2" stroke="#39ff14" stroke-width="1.6" stroke-linecap="round"/></svg>
+            }
+            @case ('users') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="#39ff14" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="#39ff14" stroke-width="1.6"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#39ff14" stroke-width="1.6" stroke-linecap="round"/></svg>
+            }
+            @case ('clock') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#39ff14" stroke-width="1.6"/><path d="M12 7v5l3 3" stroke="#39ff14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            }
+          }
+          <span class="resumo-label">{{ item.label }}</span>
+        </div>
+        <p class="resumo-value">{{ item.value }}</p>
+      </div>
+    }
+  </div>
+
+  <!-- painel de confirmação com mascote -->
+  <div class="confirm-panel">
+    <div class="mascot-row">
+      <img
+        class="mascot-img"
+        src="/agente-mascote.png"
+        alt="Agente LUI"
+      />
+      <p class="confirm-text">
+        Confirme sua presença e inicie a jornada de trabalho de hoje. Sua localização
+        será registrada automaticamente.
+      </p>
+    </div>
+
+    <button
+      class="checkin-btn"
+      [class.done]="checkedIn"
+      (click)="handleCheckin()"
+    >
+      @if (checkedIn) {
+        <span class="checkin-done">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Check-in Realizado!
+        </span>
+      } @else {
+        Iniciar Check-in
+      }
+    </button>
+  </div>
+</div>

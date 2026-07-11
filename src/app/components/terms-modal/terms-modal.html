@@ -1,0 +1,203 @@
+@if (isOpen()) {
+  <div
+    class="modal-root fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="terms-title"
+  >
+    <!-- Backdrop -->
+    <div class="backdrop absolute inset-0" (click)="close()"></div>
+
+    <!-- Modal card -->
+    <div class="modal-card relative z-10 w-full max-w-lg flex flex-col overflow-hidden">
+      <div class="top-accent absolute top-0 left-8 right-8 h-px"></div>
+
+      <!-- Header -->
+      <div class="header flex items-center gap-3 px-5 py-4 flex-shrink-0">
+        <div class="header-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg lucideFileText [size]="18"></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 id="terms-title" class="text-sm font-bold leading-tight">
+            Termos de Uso e Política de Privacidade
+          </h2>
+          <p class="text-xs text-muted font-mono">Plataforma LUI</p>
+        </div>
+        <button
+          type="button"
+          (click)="close()"
+          aria-label="Fechar"
+          class="close-btn w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+        >
+          <svg lucideX [size]="16"></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable content -->
+      <div class="body-content overflow-y-auto px-5 py-4 flex flex-col gap-4">
+        <p class="text-xs text-muted font-mono uppercase tracking-wider">
+          Última atualização: Julho de 2026
+        </p>
+
+        <p class="text-sm leading-relaxed">
+          Bem-vindo ao <strong class="accent">Lui</strong>, uma plataforma de Limpeza Urbana
+          Inteligente fornecida como Software as a Service (SaaS). Este documento estabelece os
+          Termos de Uso e a Política de Privacidade para os usuários finais (colaboradores,
+          motoristas e agentes operacionais) autorizados pela
+          <strong class="accent">Empresa Contratante</strong> (sua empregadora ou tomadora de
+          serviços) a utilizar o nosso aplicativo.
+        </p>
+
+        <p class="text-sm leading-relaxed">
+          Ao acessar ou utilizar o aplicativo <strong class="accent">Lui</strong>, você concorda
+          com as regras e diretrizes estabelecidas neste documento.
+        </p>
+
+        <!-- Seção 1 -->
+        <div class="section-title flex items-center gap-2.5 mt-2">
+          <span class="section-number w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 font-mono">1</span>
+          <h3 class="text-sm font-bold tracking-wide">Termos de Uso</h3>
+        </div>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">1.1. Natureza do Serviço e Acesso</h4>
+        <p class="text-sm leading-relaxed">
+          O <strong class="accent">Lui</strong> é uma ferramenta de uso estritamente corporativo e
+          operacional. O seu acesso é condicionado à existência de uma licença ativa contratada
+          pela empresa para a qual você presta serviços. O aplicativo destina-se exclusivamente à
+          gestão, registro e otimização das atividades de limpeza urbana e manutenção de frotas.
+        </p>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">1.2. Responsabilidade pelas Credenciais</h4>
+        <ul class="flex flex-col gap-2">
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              <strong class="accent">Segurança da Conta:</strong> Suas credenciais de acesso (como
+              número de matrícula e senha) são de uso pessoal, exclusivo e intransferível. Você é
+              responsável por manter o sigilo dessas informações.
+            </span>
+          </li>
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              <strong class="accent">Veracidade dos Registros:</strong> Como uma ferramenta de
+              conformidade e auditoria (checklists, vistorias e relatórios), todas as informações
+              inseridas no <strong class="accent">Lui</strong> devem refletir fielmente a realidade
+              das condições operacionais.
+            </span>
+          </li>
+        </ul>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">1.3. Propriedade Intelectual</h4>
+        <p class="text-sm leading-relaxed">
+          O software, a marca, a identidade visual (incluindo o personagem e os elementos visuais
+          da interface) e a tecnologia do <strong class="accent">Lui</strong> são de propriedade
+          exclusiva da nossa plataforma. O usuário possui apenas o direito de uso temporário e
+          funcional delegado pela Empresa Contratante.
+        </p>
+
+        <!-- Seção 2 -->
+        <div class="section-title flex items-center gap-2.5 mt-2">
+          <span class="section-number w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 font-mono">2</span>
+          <h3 class="text-sm font-bold tracking-wide">Política de Privacidade e Permissões do Dispositivo</h3>
+        </div>
+        <p class="text-sm leading-relaxed">
+          Para que a jornada de trabalho e as missões operacionais funcionem corretamente, o
+          aplicativo <strong class="accent">Lui</strong> precisa interagir com certos recursos do
+          seu dispositivo.
+        </p>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">2.1. Permissões Requeridas e Justificativa</h4>
+        <ul class="flex flex-col gap-2">
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              <strong class="accent">Acesso à Câmera:</strong> Utilizado exclusivamente para que
+              você possa capturar fotos em tempo real exigidas pela operação, tais como: registros
+              de evidência fotográfica nos pontos de coleta, fotos de caçambas, ou comprovação
+              visual de avarias/defeitos no checklist de veículos.
+            </span>
+          </li>
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              <strong class="accent">Acesso ao Armazenamento (Galeria e Documentos):</strong>
+              Necessário para permitir que você faça o upload de arquivos preexistentes ou imagens
+              salvas no dispositivo, como o comprovante de resultado do bafômetro (módulo
+              "Motorista Legal") ou laudos técnicos em formato PDF e imagem.
+            </span>
+          </li>
+        </ul>
+
+        <!-- Compromisso destacado -->
+        <div class="highlight rounded-xl p-4 flex gap-3">
+          <svg lucideShield [size]="18" class="highlight-icon flex-shrink-0"></svg>
+          <p class="text-sm leading-relaxed">
+            <strong class="accent">Compromisso de Privacidade:</strong> O
+            <strong class="accent">Lui</strong> respeita a sua privacidade fora do ambiente de
+            trabalho. O aplicativo <strong class="accent">não</strong> faz varreduras automáticas,
+            não coleta e não tem acesso às suas fotos pessoais, conversas ou documentos privados
+            armazenados no celular que não tenham sido selecionados voluntariamente por você para
+            envio na plataforma.
+          </p>
+        </div>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">2.2. Coleta e Tratamento de Dados Operacionais</h4>
+        <p class="text-sm leading-relaxed">
+          O <strong class="accent">Lui</strong> coleta e processa dados relacionados à sua rotina
+          de trabalho (como nome, matrícula, dados do veículo utilizado, respostas de checklists
+          de entrada/saída e status de conclusão das coletas).
+        </p>
+        <p class="text-sm leading-relaxed">
+          No contexto da LGPD (Lei Geral de Proteção de Dados), a plataforma
+          <strong class="accent">Lui</strong> atua como <strong class="accent">Operadora</strong>
+          dos dados, processando as informações estritamente de acordo com as instruções da
+          <strong class="accent">Empresa Contratante</strong> (que atua como Controladora dos
+          dados e responsável legal pela gestão do seu contrato de trabalho).
+        </p>
+
+        <h4 class="sub-title text-sm font-semibold mt-1">2.3. Compartilhamento e Segurança</h4>
+        <p class="text-sm leading-relaxed">
+          Os dados operacionais coletados são disponibilizados apenas nos painéis administrativos
+          da empresa que contratou o software para gestão interna. O
+          <strong class="accent">Lui</strong> não vende, não repassa e não utiliza os dados dos
+          usuários para fins publicitários, comerciais ou de marketing de terceiros. Todas as
+          informações são criptografadas e armazenadas em servidores em nuvem de alta segurança.
+        </p>
+
+        <!-- Seção 3 -->
+        <div class="section-title flex items-center gap-2.5 mt-2">
+          <span class="section-number w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 font-mono">3</span>
+          <h3 class="text-sm font-bold tracking-wide">Alterações e Suporte</h3>
+        </div>
+        <p class="text-sm leading-relaxed">
+          A plataforma <strong class="accent">Lui</strong> pode passar por atualizações para
+          adicionar novas funcionalidades de gamificação ou melhorias de segurança.
+        </p>
+        <ul class="flex flex-col gap-2 mb-2">
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              Em caso de dúvidas técnicas sobre o aplicativo ou falhas nas permissões, procure o
+              suporte de TI da sua empresa ou o responsável pelo Tráfego/Frota.
+            </span>
+          </li>
+          <li class="list-item flex gap-2.5 text-sm leading-relaxed">
+            <span class="dot flex-shrink-0 mt-2"></span>
+            <span class="flex-1">
+              Para questões legais sobre o tratamento dos seus dados de trabalho, consulte o
+              encarregado de proteção de dados (DPO) da sua empresa empregadora.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer px-5 py-4 flex-shrink-0">
+        <button type="button" (click)="close()" class="accept-btn w-full rounded-xl py-3 font-bold text-sm tracking-widest uppercase">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+}

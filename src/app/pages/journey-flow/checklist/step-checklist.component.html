@@ -1,0 +1,33 @@
+<div class="checklist-wrap">
+  <div class="checklist-header">
+    <p class="info-label">Inspeção do Veículo</p>
+    <span class="counter">{{ done }}/{{ total }}</span>
+  </div>
+
+  @for (item of items; track item.id) {
+    <div
+      class="checklist-item"
+      [class.ok]="statusOf(item.id) === 'ok'"
+      [class.defeito]="statusOf(item.id) === 'defeito'"
+    >
+      <span class="item-icon">{{ item.icon }}</span>
+      <span class="item-label">{{ item.label }}</span>
+      <div class="item-actions">
+        <button
+          class="btn-ok"
+          [class.active]="statusOf(item.id) === 'ok'"
+          (click)="setStatus(item.id, 'ok')"
+        >
+          OK
+        </button>
+        <button
+          class="btn-defeito"
+          [class.active]="statusOf(item.id) === 'defeito'"
+          (click)="setStatus(item.id, 'defeito')"
+        >
+          Defeito
+        </button>
+      </div>
+    </div>
+  }
+</div>

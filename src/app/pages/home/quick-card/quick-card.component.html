@@ -1,0 +1,19 @@
+<div
+  (click)="onClick.emit()"
+  class="quick-card"
+  [style.border]="'1px solid ' + (accent ? 'rgba(240,192,32,0.3)' : 'rgba(57,255,20,0.15)')"
+>
+  <div class="quick-card__icon" [style.color]="accent ? '#f0c020' : '#39ff14'">
+    <lui-icon [name]="icon" [size]="22"></lui-icon>
+  </div>
+  <div>
+    <p class="quick-card__title">{{ title }}</p>
+    <p class="quick-card__subtitle">{{ subtitle }}</p>
+  </div>
+  <lui-icon
+    name="chevron-right"
+    [size]="14"
+    color="var(--muted-foreground, #4a7a5a)"
+    class="quick-card__chevron"
+  ></lui-icon>
+</div>

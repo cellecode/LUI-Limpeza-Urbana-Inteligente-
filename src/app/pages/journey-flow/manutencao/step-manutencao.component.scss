@@ -1,0 +1,182 @@
+:host {
+  display: block;
+}
+
+.manutencao-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+/* Estado OK */
+.ok-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 32px;
+}
+.ok-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(57, 255, 20, 0.1);
+  border: 2px solid #39ff14;
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+}
+.ok-text {
+  text-align: center;
+}
+.ok-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #39ff14;
+}
+.ok-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #a9c9b3;
+}
+.ok-hint {
+  width: 100%;
+  border-radius: 16px;
+  padding: 16px;
+  background: rgba(57, 255, 20, 0.05);
+  border: 1px solid rgba(57, 255, 20, 0.2);
+}
+.ok-hint p {
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #6ba87b;
+  text-align: center;
+}
+
+/* Card de defeitos */
+.defeitos-card {
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 77, 77, 0.06);
+  border: 1px solid rgba(255, 77, 77, 0.3);
+}
+.defeitos-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.defeitos-count {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ff4d4d;
+}
+.defeito-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.defeito-label {
+  font-size: 13px;
+  color: #e8f5ec;
+  flex: 1;
+}
+.defeito-origem {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: #ff9d9d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Info card label */
+.info-card {
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(57, 255, 20, 0.06);
+  border: 1px solid rgba(57, 255, 20, 0.2);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #39ff14;
+  box-shadow: 0 0 6px #39ff14;
+}
+.info-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #39ff14;
+}
+
+/* Tipo de defeito */
+.section-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #6ba87b;
+}
+.tipo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tipo-btn {
+  border-radius: 12px;
+  padding: 12px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: #0a1a10;
+  color: #6ba87b;
+  border: 1.5px solid #1a3d26;
+}
+.tipo-btn:active {
+  transform: scale(0.9);
+}
+.tipo-btn.active {
+  background: rgba(255, 77, 77, 0.12);
+  color: #ff4d4d;
+  border-color: #ff4d4d;
+  box-shadow: 0 0 10px rgba(255, 77, 77, 0.2);
+}
+
+/* Descrição */
+.desc-textarea {
+  width: 100%;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  background: #0f2418;
+  color: #e8f5ec;
+  border: 1px solid #1a3d26;
+  outline: none;
+  box-sizing: border-box;
+}
+.desc-textarea::placeholder {
+  color: #4a7a5a;
+}
+.desc-textarea:not(:placeholder-shown) {
+  border-color: rgba(255, 77, 77, 0.4);
+}

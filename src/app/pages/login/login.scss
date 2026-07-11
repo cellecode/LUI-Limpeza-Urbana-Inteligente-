@@ -1,0 +1,180 @@
+@use '../../../styles/theme' as *;
+
+.login-screen {
+  background: #050f0a;
+  color: #e6f5ea;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+// --- Background decorations ---
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(var(--neon-rgb), 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--neon-rgb), 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-glow {
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(var(--neon-rgb), 0.06) 0%, transparent 70%);
+}
+
+.corner {
+  border-color: var(--neon);
+  opacity: 0.4;
+}
+.corner-tl { border-top: 2px solid; border-left: 2px solid; }
+.corner-tr { border-top: 2px solid; border-right: 2px solid; }
+.corner-bl { border-bottom: 2px solid; border-left: 2px solid; }
+.corner-br { border-bottom: 2px solid; border-right: 2px solid; }
+
+// --- Header ---
+
+.neon-title {
+  @include neon-text;
+  letter-spacing: 0.2em;
+}
+
+.hero-image {
+  filter: drop-shadow(0 0 20px rgba(var(--neon-rgb), 0.4));
+  background: transparent;
+}
+
+.float-anim {
+  animation: floatAnim 3s ease-in-out infinite;
+}
+
+.fade-in {
+  @include fade-slide-up(0.1s);
+}
+
+// --- Card ---
+
+.login-card {
+  background: var(--bg-panel);
+  border: 1px solid rgba(var(--neon-rgb), 0.3);
+  box-shadow: var(--neon-glow-panel);
+  backdrop-filter: blur(12px);
+}
+
+.card-top-accent {
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+}
+
+// --- Inputs ---
+
+.input-shell {
+  background: var(--bg-input);
+  border: 1px solid var(--border-idle);
+  transition: all 0.2s ease;
+  color: #e6f5ea;
+
+  svg {
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  &.active {
+    border-color: var(--neon);
+    box-shadow: var(--neon-glow-soft);
+
+    svg {
+      color: var(--neon);
+    }
+  }
+
+  input::placeholder {
+    color: var(--text-muted);
+  }
+}
+
+.mask-dots {
+  color: var(--text-muted);
+}
+.input-shell.active .mask-dots {
+  color: var(--neon);
+}
+
+.toggle-visibility {
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--neon);
+  }
+}
+
+// --- Checkboxes ---
+
+.checkbox-box {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-idle);
+  background: transparent;
+  transition: all 0.2s ease;
+
+  &.checked {
+    background: var(--neon);
+    border-color: var(--neon);
+    box-shadow: var(--neon-glow-strong);
+  }
+}
+
+.terms-link {
+  color: var(--neon);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+  transition: filter 0.2s ease;
+
+  &:hover {
+    filter: brightness(1.25);
+  }
+}
+
+// --- Submit ---
+
+.error-message {
+  color: #ff6b6b;
+}
+
+.submit-btn {
+  background: var(--neon);
+  color: #050f0a;
+  border: 1px solid var(--neon);
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &:disabled {
+    background: var(--border-idle);
+    color: var(--text-muted);
+    border-color: var(--border-idle);
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled) {
+    animation: neonPulse 2.5s ease-in-out infinite;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

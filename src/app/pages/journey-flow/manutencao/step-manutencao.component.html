@@ -1,0 +1,73 @@
+<div class="manutencao-wrap">
+  @if (!hasDefeitos) {
+    <div class="ok-state">
+      <div class="ok-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+          <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="ok-text">
+        <h3 class="ok-title">Veículo em Ordem!</h3>
+        <p class="ok-subtitle">
+          Nenhum defeito foi registrado nos checklists de entrada e retorno.
+          O veículo está apto para operação.
+        </p>
+      </div>
+      <div class="ok-hint">
+        <p>Pronto para finalizar a jornada sem pendências.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="defeitos-card">
+      <div class="defeitos-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 9v4M12 17h.01" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="defeitos-count">
+          {{ defeitos.length }} defeito{{ defeitos.length > 1 ? 's' : '' }} registrado{{ defeitos.length > 1 ? 's' : '' }}
+        </p>
+      </div>
+      @for (d of defeitos; track d.id) {
+        <div class="defeito-row">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6l12 12" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="defeito-label">{{ d.label }}</span>
+          <span class="defeito-origem">{{ d.origem === 'entrada' ? 'Checklist de entrada' : 'Checklist de retorno' }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="info-card">
+      <span class="dot"></span>
+      <p class="info-label">Requerimento de Manutenção</p>
+    </div>
+
+    <div class="tipo-section">
+      <p class="section-label">Tipo de Defeito</p>
+      <div class="tipo-grid">
+        @for (tipo of tipos; track tipo.id) {
+          <button
+            class="tipo-btn"
+            [class.active]="tipoDefeito === tipo.id"
+            (click)="selecionarTipo(tipo.id)"
+          >
+            {{ tipo.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="desc-section">
+      <p class="section-label">Descrição do Problema</p>
+      <textarea
+        class="desc-textarea"
+        rows="4"
+        placeholder="Descreva o defeito encontrado com o máximo de detalhes..."
+        [ngModel]="descricaoDefeito"
+        (ngModelChange)="onDescricaoChange($event)"
+      ></textarea>
+    </div>
+  }
+</div>

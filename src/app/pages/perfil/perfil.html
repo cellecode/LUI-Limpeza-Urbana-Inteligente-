@@ -1,0 +1,127 @@
+<div class="perfil">
+  <div class="perfil__grid-bg"></div>
+
+  <!-- Header -->
+  <div class="perfil__header">
+    <button (click)="onBack()" class="perfil__back-btn">
+      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    </button>
+    <h2 class="perfil__title">Meu Perfil</h2>
+  </div>
+
+  <div class="perfil__content">
+    <!-- Foto + Nome -->
+    <div class="perfil__identity">
+      <div class="perfil__avatar-wrap">
+        <div class="perfil__avatar">
+          <img [src]="foto()" alt="Foto do motorista" width="96" height="96" />
+        </div>
+        <button (click)="toggleEditandoFoto()" class="perfil__camera-btn">
+          <lui-icon name="camera" [size]="16" color="#050f0a"></lui-icon>
+        </button>
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          (change)="onFotoChange($event)"
+          class="perfil__file-input"
+        />
+      </div>
+
+      @if (editandoFoto()) {
+        <button (click)="abrirSeletorDeArquivo()" class="perfil__change-photo-btn">
+          Alterar foto
+        </button>
+      }
+
+      <div class="perfil__name-block">
+        <h3 class="perfil__name">{{ dados.nome }}</h3>
+        <p class="perfil__matricula">Matrícula: {{ dados.matricula }}</p>
+      </div>
+    </div>
+
+    <!-- Nível e XP -->
+    <div class="perfil__level-card">
+      <div>
+        <p class="perfil__label">Nível</p>
+        <p class="perfil__level-value">{{ dados.nivelXP }}</p>
+      </div>
+      <div class="perfil__level-progress">
+        <div class="perfil__level-track">
+          <div class="perfil__level-fill" [style.width.%]="xpPercent"></div>
+        </div>
+        <p class="perfil__level-xp">{{ dados.xpAtual }} / {{ dados.xpProximo }} XP</p>
+      </div>
+      <lui-icon name="trending-up" [size]="20" color="#39ff14"></lui-icon>
+    </div>
+
+    <!-- Stats -->
+    <div class="perfil__stats-grid">
+      <div class="perfil__stat-card">
+        <p class="perfil__label">Viagens</p>
+        <p class="perfil__stat-value">{{ dados.viagensRealizadas }}</p>
+      </div>
+      <div class="perfil__stat-card">
+        <p class="perfil__label">Pontuação</p>
+        <p class="perfil__stat-value perfil__stat-value--gold">{{ dados.pontuacao }}</p>
+      </div>
+    </div>
+
+    <!-- Ocorrências -->
+    <div class="perfil__occurrences-card">
+      <div class="perfil__occurrences-header">
+        <lui-icon name="alert-circle" [size]="16" color="#ff4d4d"></lui-icon>
+        <p class="perfil__occurrences-title">Ocorrências</p>
+      </div>
+      <div class="perfil__occurrences-grid">
+        <div class="perfil__occurrence-box">
+          <p class="perfil__occurrence-label">Advertências</p>
+          <p class="perfil__occurrence-value">{{ dados.ocorrencias.advertencias }}</p>
+        </div>
+        <div class="perfil__occurrence-box">
+          <p class="perfil__occurrence-label">Suspensões</p>
+          <p class="perfil__occurrence-value">{{ dados.ocorrencias.suspensoes }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="perfil__section">
+      <p class="perfil__section-title">Conquistas</p>
+      <div class="perfil__badges-row">
+        @for (badge of dados.badges; track badge.id) {
+          <div class="perfil__badge-card">
+            <p class="perfil__badge-icon">{{ badge.icon }}</p>
+            <p class="perfil__badge-label">{{ badge.label }}</p>
+            <p class="perfil__badge-desc">{{ badge.desc }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Histórico de jornadas -->
+    <div class="perfil__section">
+      <p class="perfil__section-title">Últimas Jornadas</p>
+      <div class="perfil__journeys-list">
+        @for (jornada of dados.historicoJornadas; track jornada.id) {
+          <div class="perfil__journey-row">
+            <div>
+              <p class="perfil__journey-date">{{ jornada.data }}</p>
+              <p class="perfil__journey-distance">{{ jornada.distancia }}</p>
+            </div>
+            <div class="perfil__journey-right">
+              <p class="perfil__journey-xp">+{{ jornada.xpGanho }} XP</p>
+              <p class="perfil__journey-status">{{ jornada.status }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Sair da conta -->
+    <button (click)="onLogout()" class="perfil__logout-btn">
+      <lui-icon name="log-out" [size]="16" color="#ff4d4d"></lui-icon>
+      Sair da conta
+    </button>
+  </div>
+</div>

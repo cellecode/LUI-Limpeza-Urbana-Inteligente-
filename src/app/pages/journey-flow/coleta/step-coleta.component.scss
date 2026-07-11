@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+.coleta-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.coleta-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.info-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #6ba87b;
+}
+
+.counter {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+  border: 1px solid rgba(57, 255, 20, 0.2);
+}
+
+.ponto-card {
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #0a1a10;
+  border: 1px solid #1a3d26;
+  transition: all 0.2s ease;
+}
+.ponto-card.coletado {
+  background: rgba(57, 255, 20, 0.05);
+  border-color: rgba(57, 255, 20, 0.35);
+}
+
+.ponto-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ponto-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: #0f2418;
+  border: 1.5px solid #1a3d26;
+}
+.ponto-icon.coletado {
+  background: rgba(57, 255, 20, 0.15);
+  border-color: #39ff14;
+}
+
+.ponto-info {
+  flex: 1;
+}
+.ponto-nome {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e8f5ec;
+}
+.ponto-rua {
+  margin: 2px 0 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #6ba87b;
+}
+
+.foto-btn {
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: #0f2418;
+  color: #e8f5ec;
+  border: 1px solid #1a3d26;
+}
+.foto-btn:active {
+  transform: scale(0.97);
+}
+.foto-btn.capturada {
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+  border-color: rgba(57, 255, 20, 0.4);
+}
+
+.obs-input {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #0f2418;
+  color: #e8f5ec;
+  border: 1px solid #1a3d26;
+  outline: none;
+}
+.obs-input::placeholder {
+  color: #4a7a5a;
+}
+
+.marcar-btn {
+  border-radius: 12px;
+  padding: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: #39ff14;
+  color: #050f0a;
+}
+.marcar-btn:active {
+  transform: scale(0.97);
+}
+.marcar-btn:disabled {
+  background: #1a3d26;
+  color: #4a7a5a;
+  cursor: not-allowed;
+}

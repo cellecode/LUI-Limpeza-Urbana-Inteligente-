@@ -1,0 +1,77 @@
+<div class="ranking">
+  <div class="ranking__header">
+    <div class="ranking__title">
+      <lui-icon name="trophy" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
+      <span>Ranking</span>
+    </div>
+    <div class="ranking__controls">
+      <button (click)="prev()" aria-label="Anterior" class="ranking__nav-btn">
+        <lui-icon name="chevron-left" [size]="14" color="#39ff14"></lui-icon>
+      </button>
+      <button (click)="next()" aria-label="Próximo" class="ranking__nav-btn">
+        <lui-icon name="chevron-right" [size]="14" color="#39ff14"></lui-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="ranking__viewport">
+    <div class="ranking__track" [style.transform]="'translateX(-' + index() * 100 + '%)'">
+      <!-- Slide 0: card original -->
+      <div class="ranking__slide">
+        <div class="ranking__card ranking__card--intro">
+          <div class="ranking__star">
+            <lui-icon name="star" [size]="22" [fill]="true"></lui-icon>
+          </div>
+          <div>
+            <p class="ranking__card-title">Ranking</p>
+            <p class="ranking__card-subtitle">Você está em 5° lugar</p>
+          </div>
+          <p class="ranking__hint">Deslize para ver os líderes</p>
+        </div>
+      </div>
+
+      <!-- Slides do pódio -->
+      @for (p of posicoes; track p.nome) {
+        <div class="ranking__slide">
+          <div
+            class="ranking__card ranking__card--podium"
+            [style.border]="'1px solid ' + p.medal + '55'"
+          >
+            <div class="ranking__avatar-wrap">
+              <div class="ranking__avatar" [style.border]="'2px solid ' + p.medal">
+                <img [src]="p.img" [alt]="'Foto de ' + p.subtitle" width="80" height="80" />
+              </div>
+              <div
+                class="ranking__medal"
+                [style.background]="p.medal"
+                [style.box-shadow]="'0 0 10px ' + p.medal + '99'"
+              >
+                <lui-icon name="medal" [size]="16" color="#050f0a"></lui-icon>
+              </div>
+            </div>
+            <div class="ranking__info">
+              <span class="ranking__position" [style.color]="p.medal">
+                {{ p.nome }} · {{ p.medalLabel }}
+              </span>
+              <p class="ranking__name">{{ p.subtitle }}</p>
+              <p class="ranking__xp">{{ p.xp }}</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Indicadores -->
+  <div class="ranking__dots">
+    @for (s of slides; track $index) {
+      <button
+        (click)="goTo($index)"
+        [attr.aria-label]="'Ir para slide ' + ($index + 1)"
+        class="ranking__dot"
+        [style.width.px]="$index === index() ? 18 : 6"
+        [style.background]="$index === index() ? '#39ff14' : '#1a3d26'"
+      ></button>
+    }
+  </div>
+</div>

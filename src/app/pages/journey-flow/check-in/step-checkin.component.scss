@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.checkin-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+/* Info card label */
+.info-card {
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(57, 255, 20, 0.06);
+  border: 1px solid rgba(57, 255, 20, 0.2);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #39ff14;
+  box-shadow: 0 0 6px #39ff14;
+}
+.info-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #39ff14;
+}
+
+/* Resumo grid */
+.resumo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.resumo-card {
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #0a1a10;
+  border: 1px solid #1a3d26;
+}
+
+.resumo-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resumo-label {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6ba87b;
+}
+
+.resumo-value {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8f5ec;
+}
+
+/* Painel de confirmação */
+.confirm-panel {
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #0a1a10;
+  border: 1px solid rgba(57, 255, 20, 0.2);
+}
+
+.mascot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mascot-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  object-position: top;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.25));
+}
+
+.confirm-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #a9c9b3;
+}
+
+.checkin-btn {
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: #0f2418;
+  color: #e8f5ec;
+  border: 1px solid #1a3d26;
+  transition: all 0.15s ease;
+}
+.checkin-btn:active {
+  transform: scale(0.97);
+}
+.checkin-btn.done {
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+  border-color: #39ff14;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.2);
+}
+
+.checkin-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
