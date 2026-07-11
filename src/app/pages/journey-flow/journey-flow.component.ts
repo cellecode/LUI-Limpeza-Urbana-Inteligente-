@@ -142,8 +142,7 @@ export class JourneyFlow {
     if (this.step() < this.steps.length - 1) {
       this.step.update((s) => s + 1);
     } else {
-      // TODO: quando existir tela de resumo/conclusão da jornada, navegar pra ela.
-      this.router.navigate(['/home']);
+      this.router.navigate(['/mission-complete']);
     }
   }
 

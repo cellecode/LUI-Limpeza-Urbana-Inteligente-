@@ -31,6 +31,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/journey-flow/journey-flow.component').then(m => m.JourneyFlow),
   },
+  {
+    // Exibida automaticamente ao finalizar a última etapa da journey-flow.
+    path: 'mission-complete',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/mission-complete/mission-complete').then(m => m.MissionComplete),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' },
 ];
