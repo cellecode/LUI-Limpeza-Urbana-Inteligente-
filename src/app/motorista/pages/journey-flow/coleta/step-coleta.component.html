@@ -1,0 +1,67 @@
+<div class="coleta-wrap">
+  <input
+    #fotoInput
+    type="file"
+    accept="image/*"
+    capture="environment"
+    style="display: none"
+    (change)="onFotoSelecionada($event)"
+  />
+  <div class="coleta-header">
+    <p class="info-label">Pontos de Coleta</p>
+    <span class="counter">{{ coletados }}/{{ total }}</span>
+  </div>
+
+  @for (ponto of pontos; track ponto.id) {
+    <div class="ponto-card" [class.coletado]="isColetado(ponto.id)">
+      <div class="ponto-head">
+        <div class="ponto-icon" [class.coletado]="isColetado(ponto.id)">
+          @if (isColetado(ponto.id)) {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          } @else {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 1118 0z" stroke="#4a7a5a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="10" r="3" stroke="#4a7a5a" stroke-width="1.6"/>
+            </svg>
+          }
+        </div>
+        <div class="ponto-info">
+          <p class="ponto-nome">{{ ponto.nome }}</p>
+          <p class="ponto-rua">{{ ponto.rua }}</p>
+        </div>
+      </div>
+
+      @if (!isColetado(ponto.id)) {
+        <button
+          class="foto-btn"
+          [class.capturada]="temFoto(ponto.id)"
+          (click)="capturarFoto(ponto.id)"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          {{ temFoto(ponto.id) ? 'Foto capturada' : 'Capturar foto da caçamba' }}
+        </button>
+
+        <input
+          type="text"
+          class="obs-input"
+          placeholder="Observações (opcional)"
+          [ngModel]="observacaoDe(ponto.id)"
+          (ngModelChange)="onObservacaoChange(ponto.id, $event)"
+        />
+
+        <button
+          class="marcar-btn"
+          [disabled]="!temFoto(ponto.id)"
+          (click)="marcarColetado(ponto.id)"
+        >
+          Marcar como Coletado
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,268 @@
+<div
+  class="relative -mx-4 -mb-[calc(96px+env(safe-area-inset-bottom))] -mt-5 flex h-[calc(100dvh-128px-env(safe-area-inset-bottom)-env(safe-area-inset-top))] overflow-hidden bg-lui-bg sm:-mx-6 lg:m-0 lg:h-[calc(100dvh-64px-5rem)] lg:rounded-2xl lg:border lg:border-lui-line"
+>
+  <!-- Lista de conversas -->
+  <aside
+    class="w-full flex-col border-r border-lui-line bg-lui-bg-2/60 lg:flex lg:w-80"
+    [class.hidden]="!!id()"
+    [class.flex]="!id()"
+    aria-label="Conversas"
+  >
+    <div class="border-b border-lui-line p-4">
+      <p class="sobrelinha">Chat operacional</p>
+      <h1 class="text-xl font-black">QG do Tráfego</h1>
+      <div class="relative mt-3">
+        <lui-icone
+          nome="Search"
+          [tamanho]="16"
+          class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+        />
+        <input
+          #campo1
+          type="search"
+          class="campo pl-10"
+          placeholder="Buscar motorista"
+          aria-label="Buscar conversa"
+          [value]="busca()"
+          (input)="busca.set(campo1.value)"
+        />
+      </div>
+    </div>
+    <div class="relative flex-1 overflow-y-auto rolagem-fina">
+      @switch (chat.estado()) {
+        @case ('erro') {
+          <lui-estado-erro [mensagem]="chat.erro() ?? ''" (tentarNovamente)="chat.carregar()" />
+        }
+        @case ('pronto') {
+          <ul>
+            @for (c of conversas(); track c.id) {
+              <li>
+                <a
+                  [routerLink]="['/chat', c.id]"
+                  class="flex items-center gap-3 border-l-2 px-4 py-3 transition-colors hover:bg-white/[0.03]"
+                  [class]="c.id === id() ? 'border-neon bg-neon/[0.06]' : 'border-transparent'"
+                  [attr.aria-current]="c.id === id() ? 'page' : null"
+                >
+                  <span class="relative">
+                    <lui-avatar [nome]="c.motorista" [tamanho]="44" />
+                    <span
+                      class="absolute bottom-0 right-0 size-3 rounded-full border-2 border-lui-bg-2"
+                      [class]="c.online ? 'bg-neon' : 'bg-texto-3'"
+                      [attr.aria-label]="c.online ? 'online' : 'offline'"
+                    ></span>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="truncate font-black">{{ c.motorista }}</span>
+                      <span class="shrink-0 text-[11px] font-bold text-texto-3">{{
+                        c.atualizadaEm | date: 'HH:mm'
+                      }}</span>
+                    </span>
+                    <span class="flex items-center gap-2">
+                      <span class="flex-1 truncate text-sm font-semibold text-texto-2">{{
+                        c.ultimaMensagem || 'Nenhuma mensagem ainda'
+                      }}</span>
+                      @if (c.alerta) {
+                        <lui-icone nome="AlertTriangle" [tamanho]="16" class="text-perigo" />
+                      }
+                      @if (c.naoLidas) {
+                        <span
+                          class="grid min-w-5 place-items-center rounded-full bg-neon px-1.5 text-[11px] font-black text-[#021108]"
+                          >{{ c.naoLidas }}</span
+                        >
+                      }
+                    </span>
+                  </span>
+                </a>
+              </li>
+            } @empty {
+              <li>
+                <lui-estado-vazio
+                  icone="MessageCircle"
+                  [titulo]="busca() ? 'Nenhum motorista encontrado' : 'Nenhuma conversa'"
+                  [descricao]="
+                    busca()
+                      ? 'Tente outro nome.'
+                      : 'Abra uma conversa a partir do painel de operações.'
+                  "
+                />
+              </li>
+            }
+          </ul>
+        }
+        @default {
+          <div class="flex flex-col gap-3 p-4" aria-busy="true">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="flex items-center gap-3">
+                <lui-esqueleto altura="44px" class="w-11 !rounded-full" /><lui-esqueleto
+                  altura="2.5rem"
+                  class="flex-1"
+                />
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </aside>
+
+  <!-- Conversa -->
+  <section
+    class="min-w-0 flex-1 flex-col lg:flex"
+    [class.hidden]="!id()"
+    [class.flex]="!!id()"
+    aria-label="Mensagens"
+  >
+    @if (!id()) {
+      <div class="grid flex-1 place-items-center">
+        <lui-estado-vazio
+          icone="MessageCircle"
+          titulo="Selecione uma conversa"
+          descricao="Escolha um motorista na lista para ver as mensagens."
+        />
+      </div>
+    } @else if (chat.estado() === 'pronto' && !atual()) {
+      <div class="grid flex-1 place-items-center">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Conversa não encontrada"
+          descricao="Ela pode ter sido removida."
+        >
+          <a routerLink="/chat" class="btn btn-secundario">Ver conversas</a>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <header
+        class="flex items-center gap-3 border-b border-lui-line bg-lui-bg-2/60 px-3 py-3 lg:px-5"
+      >
+        <a
+          routerLink="/chat"
+          class="btn btn-fantasma btn-icone lg:hidden"
+          aria-label="Voltar para conversas"
+          ><lui-icone nome="ArrowLeft"
+        /></a>
+        @if (atual(); as c) {
+          <lui-avatar [nome]="c.motorista" [tamanho]="40" />
+          <div class="min-w-0">
+            <p class="truncate font-black">{{ c.motorista }}</p>
+            <p class="text-xs font-bold" [class]="c.online ? 'text-neon' : 'text-texto-3'">
+              {{ c.online ? 'online' : 'offline' }} · {{ c.matricula }}
+            </p>
+          </div>
+        } @else {
+          <lui-esqueleto altura="2.5rem" class="w-48" />
+        }
+      </header>
+
+      <div
+        #rolagem
+        class="relative flex-1 overflow-y-auto px-3 py-4 rolagem-fina lg:px-6"
+        role="log"
+        aria-live="polite"
+        aria-label="Histórico de mensagens"
+      >
+        @if (estadoMsgs()?.carregando) {
+          <div class="flex flex-col gap-3" aria-busy="true">
+            <lui-esqueleto altura="3rem" class="w-2/3" />
+            <lui-esqueleto altura="3rem" class="ml-auto w-1/2" />
+            <lui-esqueleto altura="3rem" class="w-3/5" />
+          </div>
+        } @else if (estadoMsgs()?.erro) {
+          <lui-estado-erro
+            [mensagem]="estadoMsgs()?.erro ?? ''"
+            (tentarNovamente)="chat.carregarMensagens(id()!)"
+          />
+        } @else {
+          @for (g of grupos(); track g.dia) {
+            <div class="my-3 flex justify-center">
+              <span
+                class="rounded-full bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-texto-3"
+                >{{ rotuloDia(g.dia) }}</span
+              >
+            </div>
+            <ul class="flex flex-col gap-2">
+              @for (m of g.mensagens; track m.id) {
+                @switch (m.autor) {
+                  @case ('sistema') {
+                    <li
+                      class="mx-auto w-full max-w-lg rounded-xl border border-perigo/50 bg-perigo/10 px-4 py-3"
+                    >
+                      <p
+                        class="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-perigo"
+                      >
+                        <lui-icone nome="AlertTriangle" [tamanho]="14" /> Alerta automático do
+                        sistema
+                        <span class="ml-auto font-bold normal-case tracking-normal text-texto-3">{{
+                          m.enviadaEm | date: 'HH:mm'
+                        }}</span>
+                      </p>
+                      <p class="whitespace-pre-line text-sm font-bold">{{ m.texto }}</p>
+                    </li>
+                  }
+                  @case ('eu') {
+                    <li
+                      class="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-verde px-4 py-2.5 text-[#021108] lg:max-w-[60%]"
+                      [class.opacity-60]="m.id.startsWith('tmp-')"
+                    >
+                      <p class="whitespace-pre-line break-words text-sm font-bold">{{ m.texto }}</p>
+                      <p
+                        class="mt-1 flex items-center justify-end gap-1 text-[11px] font-bold opacity-70"
+                      >
+                        {{ m.enviadaEm | date: 'HH:mm' }}
+                        <lui-icone
+                          [nome]="m.id.startsWith('tmp-') ? 'Clock' : 'CheckCheck'"
+                          [tamanho]="13"
+                        />
+                      </p>
+                    </li>
+                  }
+                  @default {
+                    <li
+                      class="max-w-[80%] rounded-2xl rounded-bl-md bg-[#1a2620] px-4 py-2.5 lg:max-w-[60%]"
+                    >
+                      <p class="whitespace-pre-line break-words text-sm font-bold">{{ m.texto }}</p>
+                      <p class="mt-1 text-right text-[11px] font-bold text-texto-3">
+                        {{ m.enviadaEm | date: 'HH:mm' }}
+                      </p>
+                    </li>
+                  }
+                }
+              }
+            </ul>
+          } @empty {
+            <lui-estado-vazio
+              icone="MessageCircle"
+              titulo="Nenhuma mensagem ainda"
+              descricao="Envie a primeira mensagem para este motorista."
+            />
+          }
+        }
+      </div>
+
+      <form
+        class="flex items-end gap-2 border-t border-lui-line bg-lui-bg-2/80 p-3"
+        (submit)="$event.preventDefault(); enviar()"
+      >
+        <label for="mensagem" class="sr-only">Mensagem</label>
+        <textarea
+          #campo
+          id="mensagem"
+          rows="1"
+          maxlength="1000"
+          class="campo max-h-36 min-h-11 flex-1 resize-none py-2.5 leading-snug"
+          placeholder="Mensagem…"
+          (input)="ajustarAltura(campo)"
+          (keydown)="aoDigitar($event)"
+        ></textarea>
+        <button
+          type="submit"
+          class="btn btn-primario btn-icone shrink-0"
+          aria-label="Enviar mensagem"
+          [disabled]="!texto().trim() || enviando()"
+        >
+          <lui-icone nome="Send" [tamanho]="18" />
+        </button>
+      </form>
+    }
+  </section>
+</div>

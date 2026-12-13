@@ -1,0 +1,116 @@
+@switch (estado()) {
+  @case ('pronto') {
+    @if (viagem(); as v) {
+      <lui-cabecalho-pagina
+        sobrelinha="Detalhes da viagem"
+        [titulo]="v.placa + ' · ' + v.motorista"
+        [descricao]="'Rota ' + v.rota + ' · ' + (v.inicio | date: 'dd/MM/yyyy')"
+        voltarPara="/historico"
+      >
+        <button type="button" class="btn btn-secundario" (click)="acoes.compartilhar(v)">
+          <lui-icone nome="Share2" [tamanho]="18" /> Compartilhar
+        </button>
+        <button type="button" class="btn btn-primario" (click)="acoes.baixar(v)">
+          <lui-icone nome="Download" [tamanho]="18" /> Baixar relatório
+        </button>
+      </lui-cabecalho-pagina>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <section class="cartao p-5 lg:col-span-2" aria-labelledby="t-resumo">
+          <h2 id="t-resumo" class="rotulo-secao mb-4">Resumo</h2>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Motorista</dt>
+              <dd class="mt-1 font-black">{{ v.motorista }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Veículo</dt>
+              <dd class="mt-1 font-black text-mint">{{ v.placa }} · {{ v.tipoVeiculo }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Rota</dt>
+              <dd class="mt-1 font-black">{{ v.rota }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Início</dt>
+              <dd class="mt-1 font-black">{{ v.inicio | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Fim</dt>
+              <dd class="mt-1 font-black">{{ v.fim | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Duração</dt>
+              <dd class="mt-1 font-black">{{ duracao(v) }}</dd>
+            </div>
+            <div class="col-span-2 sm:col-span-3">
+              <dt class="text-xs font-black uppercase tracking-wider text-texto-3">
+                Local de encerramento
+              </dt>
+              <dd class="mt-1 flex items-center gap-1.5 font-black">
+                <lui-icone nome="MapPin" [tamanho]="16" class="text-mint" />{{ v.local }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="grid grid-cols-2 gap-4 lg:grid-cols-1" aria-label="Indicadores">
+          <div class="cartao p-5">
+            <p class="text-xs font-black uppercase tracking-wider text-texto-3">Distância</p>
+            <p class="mt-1 text-3xl font-black text-neon">
+              {{ v.distanciaKm | number }}<span class="ml-1 text-base text-texto-2">km</span>
+            </p>
+          </div>
+          <div class="cartao p-5">
+            <p class="text-xs font-black uppercase tracking-wider text-texto-3">Peso coletado</p>
+            <p class="mt-1 text-3xl font-black text-ambar">
+              {{ v.pesoColetadoKg / 1000 | number: '1.1-1'
+              }}<span class="ml-1 text-base text-texto-2">t</span>
+            </p>
+          </div>
+        </section>
+
+        <section class="cartao p-5 lg:col-span-3" aria-labelledby="t-obs">
+          <h2 id="t-obs" class="rotulo-secao mb-2">Observações</h2>
+          @if (v.observacoes) {
+            <p class="font-semibold leading-relaxed text-texto-2">{{ v.observacoes }}</p>
+          } @else {
+            <p class="font-semibold text-texto-3">Nenhuma observação registrada nesta viagem.</p>
+          }
+        </section>
+      </div>
+
+      <section class="mt-6" aria-labelledby="t-documento">
+        <h2 id="t-documento" class="rotulo-secao mb-3">Documento do checklist</h2>
+        <lui-documento-checklist [viagem]="v" />
+      </section>
+    }
+  }
+  @case ('nao-encontrada') {
+    <lui-cabecalho-pagina titulo="Viagem não encontrada" voltarPara="/historico" />
+    <div class="cartao">
+      <lui-estado-vazio
+        icone="SearchX"
+        titulo="Esta viagem não existe ou foi removida"
+        descricao="Confira o link ou volte para o histórico."
+      >
+        <a routerLink="/historico" class="btn btn-secundario">Ver histórico</a>
+      </lui-estado-vazio>
+    </div>
+  }
+  @case ('erro') {
+    <lui-cabecalho-pagina titulo="Detalhes da viagem" voltarPara="/historico" />
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="erro()" (tentarNovamente)="carregar(id())" />
+    </div>
+  }
+  @default {
+    <div aria-busy="true" aria-label="Carregando viagem" class="flex flex-col gap-4">
+      <lui-esqueleto altura="3.5rem" class="max-w-md" />
+      <div class="grid gap-4 lg:grid-cols-3">
+        <lui-esqueleto altura="14rem" class="lg:col-span-2" />
+        <lui-esqueleto altura="14rem" />
+      </div>
+    </div>
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "LUI — Limpeza Urbana Inteligente",
+  "short_name": "LUI",
+  "description": "Gestão do tráfego da limpeza urbana: frota, escalas, rotas e comunicação com motoristas.",
+  "lang": "pt-BR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050f0a",
+  "theme_color": "#020e07",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

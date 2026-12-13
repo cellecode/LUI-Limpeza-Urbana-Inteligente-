@@ -1,0 +1,403 @@
+@import 'tailwindcss';
+
+/* ─── Design tokens LUI ─────────────────────────────────────────────── */
+@theme {
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+  --color-lui-bg: #050f0a;
+  --color-lui-bg-2: #020e07;
+  --color-lui-surface: #06170d;
+  --color-lui-surface-2: #0a2114;
+  --color-lui-line: rgb(110 231 183 / 0.16);
+  --color-lui-line-strong: rgb(110 231 183 / 0.32);
+  --color-neon: #39ff14;
+  --color-mint: #6ee7b7;
+  --color-verde: #00c853;
+  --color-esmeralda: #059669;
+  --color-musgo: #064e3b;
+  --color-ambar: #fbbf24;
+  --color-perigo: #ef4444;
+  --color-info: #3b82f6;
+  --color-roxo: #7c3aed;
+  --color-texto: #ffffff;
+  --color-texto-2: rgb(255 255 255 / 0.62);
+  --color-texto-3: rgb(255 255 255 / 0.4);
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-entrar: entrar 0.22s ease-out both;
+
+  @keyframes shimmer {
+    from {
+      background-position: -400px 0;
+    }
+    to {
+      background-position: 400px 0;
+    }
+  }
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-lui-bg);
+    color: var(--color-texto);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 2px;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(1) hue-rotate(80deg);
+  }
+}
+
+/* ─── Componentes utilitários ───────────────────────────────────────── */
+@layer components {
+  .bg-grade {
+    background-image:
+      linear-gradient(rgb(110 231 183 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(110 231 183 / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .cartao {
+    border-radius: 1rem;
+    border: 1px solid var(--color-lui-line);
+    background: rgb(6 23 13 / 0.85);
+  }
+  .rotulo-secao {
+    font-size: 0.6875rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-mint);
+  }
+  .sobrelinha {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(120 230 100 / 0.9);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 800;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      transform 0.1s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .btn-primario {
+    background: var(--color-neon);
+    color: #021108;
+    box-shadow: 0 0 18px rgb(57 255 20 / 0.22);
+  }
+  .btn-primario:hover:not(:disabled) {
+    background: #5cff3d;
+  }
+  .btn-secundario {
+    background: rgb(110 231 183 / 0.06);
+    border-color: var(--color-lui-line-strong);
+    color: var(--color-mint);
+  }
+  .btn-secundario:hover:not(:disabled) {
+    background: rgb(110 231 183 / 0.12);
+  }
+  .btn-fantasma {
+    background: transparent;
+    color: var(--color-texto-2);
+  }
+  .btn-fantasma:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--color-texto);
+  }
+  .btn-perigo {
+    background: rgb(239 68 68 / 0.1);
+    border-color: rgb(239 68 68 / 0.4);
+    color: #fca5a5;
+  }
+  .btn-perigo:hover:not(:disabled) {
+    background: rgb(239 68 68 / 0.18);
+  }
+  .btn-icone {
+    min-width: 44px;
+    padding: 0;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: 0.625rem;
+  }
+
+  .campo-rotulo {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(110 231 183 / 0.7);
+  }
+  .campo {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-lui-line);
+    background: var(--color-lui-surface-2);
+    color: var(--color-texto);
+    font-size: 0.9375rem; /* ≥ 15px evita zoom automático no iOS */
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea.campo {
+    padding: 0.75rem 0.875rem;
+    min-height: 96px;
+    resize: vertical;
+  }
+  .campo::placeholder {
+    color: rgb(255 255 255 / 0.3);
+  }
+  .campo:focus {
+    border-color: var(--color-neon);
+  }
+  .campo.ng-invalid.ng-touched {
+    border-color: rgb(239 68 68 / 0.7);
+  }
+  select.campo {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #6ee7b7 50%),
+      linear-gradient(135deg, #6ee7b7 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) 50%,
+      calc(100% - 13px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 2.25rem;
+  }
+  .campo-erro {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fca5a5;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-lui-line);
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-texto-2);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed='true'],
+  .chip.ativo {
+    border-color: rgb(57 255 20 / 0.55);
+    background: rgb(57 255 20 / 0.1);
+    color: var(--color-neon);
+  }
+  .selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+
+  .esqueleto {
+    border-radius: 0.75rem;
+    background: linear-gradient(
+      90deg,
+      rgb(110 231 183 / 0.05) 0%,
+      rgb(110 231 183 / 0.12) 50%,
+      rgb(110 231 183 / 0.05) 100%
+    );
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .rolagem-fina {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(110 231 183 / 0.25) transparent;
+  }
+  .rolagem-x-snap {
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .rolagem-x-snap > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* ─── Transição entre rotas (View Transitions API) ──────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(conteudo) {
+  animation: 120ms ease-in both sair-conteudo;
+}
+::view-transition-new(conteudo) {
+  animation: 220ms ease-out both entrar-conteudo;
+}
+@keyframes sair-conteudo {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes entrar-conteudo {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ─── Arrastar e soltar (CDK) ───────────────────────────────────────── */
+.cdk-drag-preview {
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  border-radius: 0.875rem;
+  opacity: 0.95;
+}
+.cdk-drag-placeholder {
+  opacity: 0.25;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ─── Diálogo (native <dialog>) ─────────────────────────────────────── */
+dialog.dialogo-lui {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--color-lui-line-strong);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--color-lui-surface);
+  color: var(--color-texto);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+dialog.dialogo-lui[open] {
+  animation: entrar 0.2s ease-out both;
+}
+dialog.dialogo-lui::backdrop {
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(2px);
+}
+@media (min-width: 640px) {
+  dialog.dialogo-lui {
+    margin: auto;
+    max-width: 32rem;
+    border-bottom: 1px solid var(--color-lui-line-strong);
+    border-radius: 1.25rem;
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 640px) {
+  dialog.dialogo-lui.dialogo-largo {
+    max-width: 56rem;
+  }
+}
+html:has(dialog[open]),
+html.sem-rolagem {
+  overflow: hidden;
+}
+
+/* ─── Impressão do documento da viagem ─────────────────────────────── */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .doc-imprimivel,
+  .doc-imprimivel * {
+    visibility: visible;
+  }
+  .doc-imprimivel {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .doc-imprimivel .nao-imprimir {
+    display: none !important;
+  }
+  .doc-imprimivel figure,
+  .doc-imprimivel .secao-checklist {
+    break-inside: avoid;
+  }
+}

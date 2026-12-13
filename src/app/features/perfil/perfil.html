@@ -1,0 +1,287 @@
+<lui-cabecalho-pagina sobrelinha="Conta" titulo="Meu perfil">
+  <button type="button" class="btn btn-perigo" (click)="sair()">
+    <lui-icone nome="LogOut" [tamanho]="18" /> Sair da conta
+  </button>
+</lui-cabecalho-pagina>
+
+@if (auth.usuario(); as u) {
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
+    <!-- Identidade -->
+    <section
+      class="cartao flex flex-col items-center p-6 text-center xl:self-start"
+      aria-label="Identificação"
+    >
+      <div class="relative">
+        <lui-avatar
+          [nome]="u.nome"
+          [foto]="u.foto"
+          [tamanho]="112"
+          class="shadow-[0_0_24px_rgb(57_255_20/0.25)]"
+        />
+        <label
+          for="foto"
+          class="absolute -bottom-1 -right-1 grid size-11 cursor-pointer place-items-center rounded-full border-2 border-lui-bg bg-neon text-[#021108] transition-transform hover:scale-105"
+          [class.pointer-events-none]="enviandoFoto()"
+          title="Alterar foto"
+        >
+          @if (enviandoFoto()) {
+            <span
+              class="size-4 animate-spin rounded-full border-2 border-[#021108]/30 border-t-[#021108]"
+            ></span>
+          } @else {
+            <lui-icone nome="Camera" [tamanho]="18" />
+          }
+          <span class="sr-only">Alterar foto do perfil</span>
+        </label>
+        <input
+          id="foto"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          class="sr-only"
+          (change)="escolherFoto($event)"
+        />
+      </div>
+      <h2 class="mt-4 text-xl font-black">{{ u.nome }}</h2>
+      <p class="text-sm font-bold text-texto-2">{{ u.cargo }}</p>
+      <p class="mt-0.5 text-xs font-bold text-texto-3">Matrícula {{ u.matricula }}</p>
+      @if (u.foto) {
+        <button
+          type="button"
+          class="btn btn-fantasma btn-sm mt-2"
+          [disabled]="enviandoFoto()"
+          (click)="removerFoto()"
+        >
+          Remover foto
+        </button>
+      }
+
+      <div class="mt-6 w-full rounded-xl border border-lui-line bg-white/[0.02] p-4 text-left">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black uppercase tracking-wider text-texto-3">Nível</span>
+          <lui-icone nome="TrendingUp" [tamanho]="18" class="text-neon" />
+        </div>
+        <p class="text-3xl font-black text-neon">{{ u.nivel }}</p>
+        <div
+          class="relative mt-2 h-2 overflow-hidden rounded-full bg-white/10"
+          role="progressbar"
+          [attr.aria-valuenow]="progressoXp()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="Progresso para o próximo nível"
+        >
+          <div class="h-full rounded-full bg-neon" [style.width.%]="progressoXp()"></div>
+        </div>
+        <p class="mt-1.5 text-xs font-bold text-texto-3">
+          {{ u.xp | number }} / {{ u.xpProximoNivel | number }} XP
+        </p>
+      </div>
+    </section>
+
+    <div class="flex min-w-0 flex-col gap-5">
+      <!-- Estatísticas -->
+      <section aria-labelledby="t-desempenho">
+        <h2 id="t-desempenho" class="rotulo-secao mb-3">Desempenho</h2>
+        @switch (perfil.estado()) {
+          @case ('erro') {
+            <div class="cartao">
+              <lui-estado-erro
+                [mensagem]="perfil.erro() ?? ''"
+                (tentarNovamente)="perfil.carregarEstatisticas()"
+              />
+            </div>
+          }
+          @case ('pronto') {
+            @if (perfil.estatisticas(); as e) {
+              <div class="grid grid-cols-2 gap-3">
+                <div class="cartao p-4">
+                  <p class="text-xs font-black uppercase tracking-wider text-texto-3">
+                    Tarefas na semana
+                  </p>
+                  <p class="mt-1 text-3xl font-black">{{ e.tarefasSemanais }}</p>
+                </div>
+                <div class="cartao p-4">
+                  <p class="text-xs font-black uppercase tracking-wider text-texto-3">Pontuação</p>
+                  <p class="mt-1 text-3xl font-black text-ambar">{{ e.pontuacao | number }}</p>
+                </div>
+              </div>
+              <h3 class="rotulo-secao mb-3 mt-5">Conquistas</h3>
+              @if (e.conquistas.length) {
+                <ul class="grid gap-3 sm:grid-cols-3">
+                  @for (c of e.conquistas; track c.id) {
+                    <li class="cartao flex items-center gap-3 p-4 sm:flex-col sm:text-center">
+                      <span
+                        class="grid size-12 shrink-0 place-items-center rounded-full border-2"
+                        [style.border-color]="c.cor"
+                        [style.color]="c.cor"
+                        [style.background]="c.cor + '1a'"
+                      >
+                        <lui-icone [nome]="c.icone" [tamanho]="22" />
+                      </span>
+                      <span
+                        ><span class="block font-black" [style.color]="c.cor">{{ c.titulo }}</span
+                        ><span class="block text-xs font-bold text-texto-2">{{
+                          c.descricao
+                        }}</span></span
+                      >
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="cartao p-4 text-sm font-semibold text-texto-3">
+                  Conclua tarefas para desbloquear conquistas.
+                </p>
+              }
+            }
+          }
+          @default {
+            <div class="grid grid-cols-2 gap-3" aria-busy="true">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <lui-esqueleto altura="5.5rem" />
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <!-- Alterar dados pessoais (recolhível) -->
+      <section class="cartao overflow-hidden">
+        <h2>
+          <button
+            type="button"
+            id="t-dados"
+            class="flex min-h-16 w-full items-center gap-3 px-5 text-left transition-colors hover:bg-white/[0.03]"
+            [attr.aria-expanded]="dadosAbertos()"
+            aria-controls="painel-dados"
+            (click)="dadosAbertos.set(!dadosAbertos())"
+          >
+            <span
+              class="grid size-9 place-items-center rounded-xl border border-lui-line bg-lui-surface-2 text-mint"
+            >
+              <lui-icone nome="User" [tamanho]="18" />
+            </span>
+            <span class="flex-1">
+              <span class="block text-base font-black">Alterar dados pessoais</span>
+              <span class="block text-xs font-bold text-texto-3">Nome de exibição e senha</span>
+            </span>
+            <lui-icone
+              nome="ChevronDown"
+              [tamanho]="22"
+              class="text-mint transition-transform duration-200"
+              [class.rotate-180]="dadosAbertos()"
+            />
+          </button>
+        </h2>
+
+        @if (dadosAbertos()) {
+          <div
+            id="painel-dados"
+            role="region"
+            aria-labelledby="t-dados"
+            class="animate-entrar border-t border-lui-line px-5 pb-5 pt-4"
+          >
+            <h3 class="rotulo-secao mb-3">Nome de exibição</h3>
+            <form
+              [formGroup]="formNome"
+              (ngSubmit)="salvarNome()"
+              novalidate
+              class="flex flex-col gap-3 sm:flex-row sm:items-start"
+            >
+              <div class="flex-1">
+                <label for="nome" class="campo-rotulo">Nome</label>
+                <input
+                  id="nome"
+                  class="campo"
+                  formControlName="nome"
+                  autocomplete="name"
+                  maxlength="80"
+                />
+                @if (formNome.controls.nome.invalid && formNome.controls.nome.touched) {
+                  <p class="campo-erro">O nome deve ter pelo menos 3 caracteres.</p>
+                }
+              </div>
+              <button
+                type="submit"
+                class="btn btn-primario sm:mt-[1.4rem]"
+                [disabled]="salvandoNome() || formNome.pristine"
+              >
+                <lui-icone nome="Save" [tamanho]="18" />
+                {{ salvandoNome() ? 'Salvando…' : 'Salvar' }}
+              </button>
+            </form>
+
+            <div class="mb-3 mt-6 flex items-center justify-between border-t border-lui-line pt-5">
+              <h3 class="rotulo-secao">Senha</h3>
+              <button
+                type="button"
+                class="btn btn-fantasma btn-sm"
+                [attr.aria-pressed]="mostrarSenhas()"
+                (click)="mostrarSenhas.set(!mostrarSenhas())"
+              >
+                <lui-icone [nome]="mostrarSenhas() ? 'EyeOff' : 'Eye'" [tamanho]="16" />
+                {{ mostrarSenhas() ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+            <form
+              [formGroup]="formSenha"
+              (ngSubmit)="alterarSenha()"
+              novalidate
+              class="grid gap-4 md:grid-cols-3"
+            >
+              <div>
+                <label for="senha-atual" class="campo-rotulo">Senha atual</label>
+                <input
+                  id="senha-atual"
+                  class="campo"
+                  [type]="mostrarSenhas() ? 'text' : 'password'"
+                  formControlName="senhaAtual"
+                  autocomplete="current-password"
+                />
+                @if (erroSenha('senhaAtual')) {
+                  <p class="campo-erro">Informe a senha atual.</p>
+                }
+              </div>
+              <div>
+                <label for="nova-senha" class="campo-rotulo">Nova senha</label>
+                <input
+                  id="nova-senha"
+                  class="campo"
+                  [type]="mostrarSenhas() ? 'text' : 'password'"
+                  formControlName="novaSenha"
+                  autocomplete="new-password"
+                />
+                @if (erroSenha('novaSenha')) {
+                  <p class="campo-erro">Mínimo de 6 caracteres.</p>
+                }
+              </div>
+              <div>
+                <label for="confirmar-senha" class="campo-rotulo">Confirmar nova senha</label>
+                <input
+                  id="confirmar-senha"
+                  class="campo"
+                  [type]="mostrarSenhas() ? 'text' : 'password'"
+                  formControlName="confirmar"
+                  autocomplete="new-password"
+                />
+                @if (formSenha.hasError('diferentes') && formSenha.controls.confirmar.touched) {
+                  <p class="campo-erro">As senhas não conferem.</p>
+                } @else if (erroSenha('confirmar')) {
+                  <p class="campo-erro">Confirme a nova senha.</p>
+                }
+              </div>
+              <div class="md:col-span-3 md:flex md:justify-end">
+                <button
+                  type="submit"
+                  class="btn btn-primario w-full md:w-auto"
+                  [disabled]="salvandoSenha()"
+                >
+                  <lui-icone nome="Lock" [tamanho]="18" />
+                  {{ salvandoSenha() ? 'Alterando…' : 'Alterar senha' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+}

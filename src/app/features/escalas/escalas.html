@@ -1,0 +1,143 @@
+<lui-cabecalho-pagina
+  sobrelinha="Planejamento operacional"
+  titulo="Escalas operacionais"
+  descricao="Consulte, pesquise e crie escalas de veículos e condutores."
+>
+  <a routerLink="/escalas/nova" class="btn btn-primario"
+    ><lui-icone nome="Plus" [tamanho]="18" /> Nova escala</a
+  >
+</lui-cabecalho-pagina>
+
+<div class="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
+  <div class="relative md:w-96">
+    <lui-icone
+      nome="Search"
+      [tamanho]="16"
+      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+    />
+    <input
+      #campo1
+      type="search"
+      class="campo pl-10"
+      placeholder="Data, turno, fiscal, placa ou condutor"
+      aria-label="Pesquisar escalas"
+      [value]="busca()"
+      (input)="busca.set(campo1.value)"
+    />
+  </div>
+  <div
+    class="relative -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0"
+    role="group"
+    aria-label="Filtrar por situação"
+  >
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="filtro() === null"
+      (click)="filtro.set(null)"
+    >
+      Todas · {{ contagem().todas }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="filtro() === 'publicada'"
+      (click)="filtro.set('publicada')"
+    >
+      Publicadas · {{ contagem().publicada }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="filtro() === 'rascunho'"
+      (click)="filtro.set('rascunho')"
+    >
+      Rascunhos · {{ contagem().rascunho }}
+    </button>
+  </div>
+</div>
+
+@switch (escalas.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="escalas.erro() ?? ''" (tentarNovamente)="escalas.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (escalas.itens().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="CalendarDays"
+          titulo="Nenhuma escala cadastrada"
+          descricao="Crie a primeira escala para distribuir veículos, condutores e setores."
+        >
+          <a routerLink="/escalas/nova" class="btn btn-primario"
+            ><lui-icone nome="Plus" [tamanho]="18" /> Nova escala</a
+          >
+        </lui-estado-vazio>
+      </div>
+    } @else if (filtradas().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Nenhuma escala encontrada"
+          descricao="Tente outro termo de busca ou remova o filtro."
+        >
+          <button type="button" class="btn btn-secundario" (click)="limpar()">
+            Limpar filtros
+          </button>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        @for (e of filtradas(); track e.id) {
+          <li class="min-w-0">
+            <a
+              [routerLink]="['/escalas', e.id]"
+              class="cartao group flex h-full items-start gap-3 p-4 transition-colors hover:border-lui-line-strong"
+            >
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-xl border border-neon/30 bg-neon/10 text-neon"
+              >
+                <lui-icone nome="CalendarDays" [tamanho]="22" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-black"
+                  >Escala · {{ dataLocal(e.data) | date: 'dd/MM/yyyy' }}</span
+                >
+                <span class="block text-xs font-bold capitalize text-texto-3">{{
+                  dataLocal(e.data) | date: 'EEEE'
+                }}</span>
+                <span class="mt-1 block truncate text-sm font-semibold text-texto-2"
+                  >Fiscal: {{ fiscais(e) }} · {{ e.linhas.length }} veículo(s)</span
+                >
+                <span class="mt-2 flex flex-wrap gap-1.5">
+                  <span class="selo" [class]="corTurno[e.turno]">{{ e.turno }}</span>
+                  <span class="selo" [class]="status[e.status].classe">{{
+                    status[e.status].rotulo
+                  }}</span>
+                </span>
+              </span>
+              <lui-icone
+                nome="ChevronRight"
+                [tamanho]="18"
+                class="mt-1 text-texto-3 transition-transform group-hover:translate-x-0.5"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div
+      class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+      aria-busy="true"
+      aria-label="Carregando escalas"
+    >
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <lui-esqueleto altura="7rem" />
+      }
+    </div>
+  }
+}

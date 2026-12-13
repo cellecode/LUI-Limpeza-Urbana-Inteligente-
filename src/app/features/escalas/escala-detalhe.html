@@ -1,0 +1,183 @@
+@switch (estado()) {
+  @case ('pronto') {
+    @if (escala(); as e) {
+      <lui-cabecalho-pagina
+        sobrelinha="Escala operacional"
+        [titulo]="'Escala de ' + (dataLocal(e.data) | date: 'dd/MM/yyyy')"
+        [descricao]="(dataLocal(e.data) | date: 'EEEE') ?? ''"
+        voltarPara="/escalas"
+      >
+        <button type="button" class="btn btn-fantasma" (click)="exportar(e)">
+          <lui-icone nome="Download" [tamanho]="18" /> CSV
+        </button>
+        <button
+          type="button"
+          class="btn btn-perigo"
+          [disabled]="processando()"
+          (click)="excluir(e)"
+        >
+          <lui-icone nome="Trash2" [tamanho]="18" /> Excluir
+        </button>
+        <a [routerLink]="['/escalas', e.id, 'editar']" class="btn btn-secundario"
+          ><lui-icone nome="Pencil" [tamanho]="18" /> Editar</a
+        >
+        @if (e.status === 'rascunho') {
+          <button
+            type="button"
+            class="btn btn-primario"
+            [disabled]="processando()"
+            (click)="publicar(e)"
+          >
+            <lui-icone nome="Send" [tamanho]="18" /> Publicar
+          </button>
+        }
+      </lui-cabecalho-pagina>
+
+      <div class="mb-5 flex flex-wrap gap-2">
+        <span class="selo py-1" [class]="corTurno[e.turno]">{{ e.turno }}</span>
+        <span class="selo py-1" [class]="status[e.status].classe">{{
+          status[e.status].rotulo
+        }}</span>
+        @if (e.publicadaEm) {
+          <span class="text-xs font-bold text-texto-3"
+            >Publicada em {{ e.publicadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}</span
+          >
+        }
+      </div>
+
+      @if (resumo(); as r) {
+        <section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Resumo">
+          <div class="cartao p-4">
+            <p class="text-xs font-black uppercase tracking-wider text-texto-3">Veículos</p>
+            <p class="mt-1 text-3xl font-black text-neon">{{ r.veiculos }}</p>
+          </div>
+          <div class="cartao p-4">
+            <p class="text-xs font-black uppercase tracking-wider text-texto-3">Peso previsto</p>
+            <p class="mt-1 text-3xl font-black text-ambar">
+              {{ r.pesoT | number: '1.1-1' }}<span class="ml-1 text-base text-texto-2">t</span>
+            </p>
+          </div>
+          <div class="cartao col-span-2 p-4 lg:col-span-1">
+            <p class="text-xs font-black uppercase tracking-wider text-texto-3">Fiscais</p>
+            <p class="mt-1 font-black">{{ r.fiscais }}</p>
+          </div>
+        </section>
+      }
+
+      <h2 class="rotulo-secao mb-3">Veículos escalados</h2>
+      @if (e.linhas.length === 0) {
+        <div class="cartao">
+          <lui-estado-vazio
+            icone="Truck"
+            titulo="Nenhum veículo nesta escala"
+            descricao="Edite a escala para incluir veículos e condutores."
+          >
+            <a [routerLink]="['/escalas', e.id, 'editar']" class="btn btn-secundario"
+              >Editar escala</a
+            >
+          </lui-estado-vazio>
+        </div>
+      } @else {
+        <div class="relative cartao hidden overflow-x-auto rolagem-fina lg:block">
+          <table class="w-full text-left text-sm">
+            <thead
+              class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+            >
+              <tr>
+                <th scope="col" class="px-4 py-3">Condutor</th>
+                <th scope="col" class="px-4 py-3">Placa</th>
+                <th scope="col" class="px-4 py-3">Fiscal</th>
+                <th scope="col" class="px-4 py-3">Setor</th>
+                <th scope="col" class="px-4 py-3">Destinação</th>
+                <th scope="col" class="px-4 py-3">Horário</th>
+                <th scope="col" class="px-4 py-3 text-right">Pesos (kg)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of e.linhas; track $index) {
+                <tr class="border-b border-lui-line/60 last:border-0">
+                  <td class="px-4 py-3 font-black">{{ l.condutor }}</td>
+                  <td class="px-4 py-3">
+                    <span class="font-black text-mint">{{ l.placa }}</span><span
+                      class="block text-xs font-bold text-texto-3"
+                      >{{ l.tipoVeiculo }}</span
+                    >
+                  </td>
+                  <td class="px-4 py-3 font-semibold">{{ l.fiscal || '—' }}</td>
+                  <td class="px-4 py-3 font-semibold">{{ l.setor || '—' }}</td>
+                  <td class="px-4 py-3 font-semibold text-texto-2">{{ l.destinacao || '—' }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 font-bold">
+                    {{ l.saida }} → {{ l.chegada }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right font-bold">
+                    {{ l.peso1 ?? '—' }} / {{ l.peso2 ?? '—' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ul class="flex flex-col gap-3 lg:hidden">
+          @for (l of e.linhas; track $index) {
+            <li class="cartao p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-black">{{ l.condutor }}</p>
+                  <p class="text-sm font-black text-mint">{{ l.placa }} · {{ l.tipoVeiculo }}</p>
+                </div>
+                <span class="text-sm font-black">{{ l.saida }} → {{ l.chegada }}</span>
+              </div>
+              <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-lui-line pt-3 text-xs">
+                <div>
+                  <dt class="font-black uppercase tracking-wider text-texto-3">Fiscal</dt>
+                  <dd class="font-bold">{{ l.fiscal || '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="font-black uppercase tracking-wider text-texto-3">Setor</dt>
+                  <dd class="font-bold">{{ l.setor || '—' }}</dd>
+                </div>
+                <div class="col-span-2">
+                  <dt class="font-black uppercase tracking-wider text-texto-3">Destinação</dt>
+                  <dd class="font-bold">{{ l.destinacao || '—' }}</dd>
+                </div>
+                <div class="col-span-2">
+                  <dt class="font-black uppercase tracking-wider text-texto-3">Pesos (kg)</dt>
+                  <dd class="font-bold">{{ l.peso1 ?? '—' }} / {{ l.peso2 ?? '—' }}</dd>
+                </div>
+              </dl>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+  @case ('nao-encontrada') {
+    <lui-cabecalho-pagina titulo="Escala não encontrada" voltarPara="/escalas" />
+    <div class="cartao">
+      <lui-estado-vazio
+        icone="SearchX"
+        titulo="Esta escala não existe ou foi excluída"
+        descricao="Confira o link ou volte para a lista de escalas."
+      >
+        <a routerLink="/escalas" class="btn btn-secundario">Ver escalas</a>
+      </lui-estado-vazio>
+    </div>
+  }
+  @case ('erro') {
+    <lui-cabecalho-pagina titulo="Escala" voltarPara="/escalas" />
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="erro()" (tentarNovamente)="carregar(id())" />
+    </div>
+  }
+  @default {
+    <div aria-busy="true" aria-label="Carregando escala" class="flex flex-col gap-4">
+      <lui-esqueleto altura="3.5rem" class="max-w-md" />
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <lui-esqueleto altura="5.5rem" /><lui-esqueleto altura="5.5rem" /><lui-esqueleto
+          altura="5.5rem"
+        />
+      </div>
+      <lui-esqueleto altura="16rem" />
+    </div>
+  }
+}

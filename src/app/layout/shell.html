@@ -1,0 +1,234 @@
+<a
+  href="#conteudo"
+  class="sr-only z-[70] rounded-lg bg-neon px-4 py-2 font-black text-[#021108] focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+  >Pular para o conteúdo</a
+>
+
+<!-- Barra de progresso entre rotas -->
+@if (navegando()) {
+  <div
+    class="fixed inset-x-0 top-0 z-[80] h-0.5 overflow-hidden"
+    role="progressbar"
+    aria-label="Carregando página"
+  >
+    <div
+      class="h-full w-1/3 animate-[shimmer_1s_linear_infinite] bg-neon shadow-[0_0_12px_#39ff14]"
+    ></div>
+  </div>
+}
+
+<div class="min-h-dvh bg-lui-bg bg-grade lg:pl-72">
+  <!-- ─── Menu lateral (desktop) ─── -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-lui-line bg-lui-bg-2/95 backdrop-blur lg:flex"
+    aria-label="Menu principal"
+  >
+    <ng-container *ngTemplateOutlet="conteudoMenu" />
+  </aside>
+
+  <!-- ─── Barra superior (mobile) ─── -->
+  <header
+    class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-lui-line bg-lui-bg-2/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden"
+  >
+    <button
+      type="button"
+      class="btn btn-fantasma btn-icone"
+      aria-label="Abrir menu"
+      [attr.aria-expanded]="gavetaAberta()"
+      aria-controls="gaveta"
+      (click)="gavetaAberta.set(true)"
+    >
+      <lui-icone nome="Menu" [tamanho]="24" />
+    </button>
+    <a
+      routerLink="/dashboard"
+      class="text-2xl font-black tracking-[0.2em] text-neon [text-shadow:0_0_12px_rgb(57_255_20/0.5)]"
+      >LUI</a
+    >
+    <div class="flex-1"></div>
+    <a
+      routerLink="/notificacoes"
+      class="btn btn-fantasma btn-icone relative"
+      aria-label="Notificações"
+    >
+      <lui-icone nome="Bell" [tamanho]="22" />
+      @if (notificacoes.naoLidas()) {
+        <span
+          class="absolute right-2 top-2 grid min-w-4 place-items-center rounded-full bg-perigo px-1 text-[10px] font-black text-white"
+          >{{ notificacoes.naoLidas() }}</span
+        >
+      }
+    </a>
+    <a routerLink="/perfil" class="grid size-11 place-items-center" aria-label="Meu perfil">
+      <lui-avatar
+        [nome]="auth.usuario()?.nome ?? ''"
+        [foto]="auth.usuario()?.foto ?? null"
+        [tamanho]="34"
+      />
+    </a>
+  </header>
+
+  <!-- ─── Barra superior (desktop) ─── -->
+  <header
+    class="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-lui-line bg-lui-bg/85 px-8 backdrop-blur lg:flex"
+  >
+    <p class="text-sm font-bold text-texto-2">
+      Olá, <span class="text-texto">{{ primeiroNome() }}</span> ·
+      {{ hoje | date: "EEEE, d 'de' MMMM" }}
+    </p>
+    <div class="flex-1"></div>
+    <a
+      routerLink="/notificacoes"
+      class="btn btn-fantasma btn-icone relative"
+      aria-label="Notificações"
+    >
+      <lui-icone nome="Bell" [tamanho]="20" />
+      @if (notificacoes.naoLidas()) {
+        <span
+          class="absolute right-2 top-2 grid min-w-4 place-items-center rounded-full bg-perigo px-1 text-[10px] font-black text-white"
+          >{{ notificacoes.naoLidas() }}</span
+        >
+      }
+    </a>
+    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl px-2 py-1 hover:bg-white/5">
+      <lui-avatar
+        [nome]="auth.usuario()?.nome ?? ''"
+        [foto]="auth.usuario()?.foto ?? null"
+        [tamanho]="36"
+      />
+      <span class="text-left leading-tight">
+        <span class="block text-sm font-black">{{ auth.usuario()?.nome }}</span>
+        <span class="block text-xs font-bold text-texto-3">{{ auth.usuario()?.cargo }}</span>
+      </span>
+    </a>
+  </header>
+
+  <!-- ─── Conteúdo ─── -->
+  <main
+    id="conteudo"
+    tabindex="-1"
+    class="mx-auto w-full max-w-7xl px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 outline-none sm:px-6 lg:px-8 lg:pb-12 lg:pt-8"
+    style="view-transition-name: conteudo"
+  >
+    <router-outlet />
+  </main>
+
+  <!-- ─── Navegação inferior (mobile) ─── -->
+  <nav
+    class="fixed inset-x-0 bottom-0 z-30 border-t border-lui-line bg-lui-bg-2/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    aria-label="Navegação principal"
+  >
+    <ul class="grid grid-cols-5">
+      @for (item of barraInferior; track item.rota) {
+        <li>
+          <a
+            [routerLink]="item.rota"
+            routerLinkActive="!text-mint [&_.indicador]:opacity-100"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            class="relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-texto-3"
+          >
+            <span class="indicador absolute top-0 h-0.5 w-8 rounded-full bg-mint opacity-0"></span>
+            <span class="relative">
+              <lui-icone [nome]="item.icone" [tamanho]="22" />
+              @if (item.contador && item.contador()) {
+                <span
+                  class="absolute -right-2 -top-1.5 grid min-w-4 place-items-center rounded-full bg-perigo px-1 text-[10px] font-black text-white"
+                  >{{ item.contador() }}</span
+                >
+              }
+            </span>
+            {{ item.rotulo }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- ─── Gaveta (mobile) ─── -->
+  @if (gavetaAberta()) {
+    <div class="fixed inset-0 z-50 lg:hidden">
+      <button
+        type="button"
+        class="absolute inset-0 size-full bg-black/60 backdrop-blur-[2px]"
+        aria-label="Fechar menu"
+        (click)="fecharGaveta()"
+      ></button>
+      <aside
+        id="gaveta"
+        class="absolute inset-y-0 left-0 flex w-[min(84vw,320px)] animate-[entrar_.2s_ease-out] flex-col border-r border-lui-line bg-lui-bg-2 pt-[env(safe-area-inset-top)] shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+      >
+        <ng-container *ngTemplateOutlet="conteudoMenu" />
+      </aside>
+    </div>
+  }
+</div>
+
+<ng-template #conteudoMenu>
+  <div class="flex h-20 items-center justify-between px-6">
+    <a routerLink="/dashboard" class="leading-none">
+      <span
+        class="block text-3xl font-black tracking-[0.22em] text-neon [text-shadow:0_0_14px_rgb(57_255_20/0.55)]"
+        >LUI</span
+      >
+      <span class="mt-1 block text-[9px] font-extrabold tracking-[0.2em] text-mint/60"
+        >LIMPEZA URBANA INTELIGENTE</span
+      >
+    </a>
+    <button
+      type="button"
+      class="btn btn-fantasma btn-icone lg:hidden"
+      aria-label="Fechar menu"
+      (click)="fecharGaveta()"
+    >
+      <lui-icone nome="X" />
+    </button>
+  </div>
+
+  <nav class="relative flex-1 overflow-y-auto px-3 py-2 rolagem-fina" aria-label="Seções">
+    <ul class="flex flex-col gap-1">
+      @for (item of menu; track item.rota) {
+        <li>
+          <a
+            [routerLink]="item.rota"
+            routerLinkActive="!border-neon/40 !bg-neon/10 !text-neon"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            class="flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 text-sm font-extrabold text-texto-2 transition-colors hover:bg-white/5 hover:text-texto"
+          >
+            <lui-icone [nome]="item.icone" />
+            <span class="flex-1">{{ item.rotulo }}</span>
+            @if (item.contador && item.contador()) {
+              <span
+                class="grid min-w-6 place-items-center rounded-full bg-perigo px-1.5 py-0.5 text-[11px] font-black text-white"
+                >{{ item.contador() }}</span
+              >
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="border-t border-lui-line p-4">
+    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl p-2 hover:bg-white/5">
+      <lui-avatar
+        [nome]="auth.usuario()?.nome ?? ''"
+        [foto]="auth.usuario()?.foto ?? null"
+        [tamanho]="40"
+      />
+      <span class="min-w-0 flex-1 leading-tight">
+        <span class="block truncate text-sm font-black">{{ auth.usuario()?.nome }}</span>
+        <span class="block truncate text-xs font-bold text-texto-3"
+          >Matrícula {{ auth.usuario()?.matricula }}</span
+        >
+      </span>
+    </a>
+    <button type="button" class="btn btn-perigo mt-3 w-full" (click)="sair()">
+      <lui-icone nome="LogOut" [tamanho]="18" /> Sair
+    </button>
+  </div>
+</ng-template>

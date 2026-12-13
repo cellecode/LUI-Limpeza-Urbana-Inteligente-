@@ -1,0 +1,283 @@
+<lui-cabecalho-pagina
+  sobrelinha="Disponibilidade de veículos"
+  titulo="Status da frota"
+  descricao="Acompanhe os veículos em manutenção. Arraste os cartões entre as etapas ou use o seletor de cada cartão."
+  voltarPara="/dashboard"
+>
+  <button type="button" class="btn btn-primario" (click)="abrirNovo()">
+    <lui-icone nome="Plus" [tamanho]="18" /> Registrar veículo
+  </button>
+</lui-cabecalho-pagina>
+
+@switch (frota.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="frota.erro() ?? ''" (tentarNovamente)="frota.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (frota.itens().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="Truck"
+          titulo="Nenhum veículo em manutenção"
+          descricao="Quando um veículo apresentar defeito, registre-o aqui para acompanhar o reparo."
+        >
+          <button type="button" class="btn btn-primario" (click)="abrirNovo()">
+            <lui-icone nome="Plus" [tamanho]="18" /> Registrar veículo
+          </button>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <!-- Filtros -->
+      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <div class="relative md:w-80">
+          <lui-icone
+            nome="Search"
+            [tamanho]="16"
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+          />
+          <input
+            #campo1
+            type="search"
+            class="campo pl-10"
+            placeholder="Buscar placa, veículo ou defeito"
+            aria-label="Buscar na frota"
+            [value]="busca()"
+            (input)="busca.set(campo1.value)"
+          />
+        </div>
+        <div
+          class="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
+          role="group"
+          aria-label="Filtrar por gravidade"
+        >
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="filtroGravidade() === null"
+            (click)="filtroGravidade.set(null)"
+          >
+            Todas
+          </button>
+          @for (g of listaGravidades; track g[0]) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="filtroGravidade() === g[0]"
+              (click)="filtroGravidade.set(g[0])"
+            >
+              <span class="size-2 rounded-full" [style.background]="g[1].cor"></span
+              >{{ g[1].rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (filtrados().length === 0) {
+        <div class="cartao">
+          <lui-estado-vazio
+            icone="SearchX"
+            titulo="Nenhum veículo encontrado"
+            descricao="Ajuste a busca ou os filtros para ver outros registros."
+          >
+            <button type="button" class="btn btn-secundario" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+          </lui-estado-vazio>
+        </div>
+      } @else {
+        <div
+          cdkDropListGroup
+          class="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 rolagem-fina rolagem-x-snap md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0"
+        >
+          @for (col of colunas; track col.status) {
+            <section
+              class="flex w-[82%] shrink-0 flex-col rounded-2xl border-t-2 bg-white/[0.02] p-2 sm:w-[60%] md:w-auto"
+              [style.border-color]="col.cor"
+              [attr.aria-label]="col.titulo"
+            >
+              <div class="flex items-center justify-between px-2 py-2">
+                <h2
+                  class="flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+                  [style.color]="col.cor"
+                >
+                  <span class="size-2 rounded-full" [style.background]="col.cor"></span
+                  >{{ col.titulo }}
+                </h2>
+                <span class="text-xs font-black text-texto-3">{{
+                  porStatus()[col.status].length
+                }}</span>
+              </div>
+              <ul
+                cdkDropList
+                [cdkDropListData]="col.status"
+                (cdkDropListDropped)="soltar($event)"
+                class="flex min-h-28 flex-1 flex-col gap-2"
+              >
+                @for (v of porStatus()[col.status]; track v.id) {
+                  <li
+                    cdkDrag
+                    [cdkDragData]="v"
+                    [cdkDragStartDelay]="{ touch: 250, mouse: 0 }"
+                    class="cartao cursor-grab bg-lui-surface p-3 active:cursor-grabbing"
+                  >
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <p class="font-black tracking-wide">{{ v.placa }}</p>
+                        <p class="text-xs font-bold text-texto-3">{{ v.equipamento }}</p>
+                      </div>
+                      <span class="selo" [style.color]="gravidades[v.gravidade].cor">{{
+                        gravidades[v.gravidade].rotulo
+                      }}</span>
+                    </div>
+                    <p class="mt-2 text-sm font-bold text-texto-2">{{ v.defeito }}</p>
+                    <p class="mt-2 flex items-center gap-1 text-xs font-bold text-texto-3">
+                      <lui-icone nome="Calendar" [tamanho]="12" /> Registrado em
+                      {{ dataLocal(v.registradoEm) | date: 'dd/MM/yyyy' }}
+                    </p>
+                    <div class="mt-3 flex items-center gap-1.5 border-t border-lui-line pt-3">
+                      <label class="sr-only" [for]="'status-' + v.id"
+                        >Etapa do veículo {{ v.placa }}</label
+                      >
+                      <select
+                        [id]="'status-' + v.id"
+                        class="campo min-h-10 flex-1 py-0 text-xs"
+                        (change)="mover(v, $event)"
+                        (mousedown)="$event.stopPropagation()"
+                        (touchstart)="$event.stopPropagation()"
+                      >
+                        @for (c of colunas; track c.status) {
+                          <option [value]="c.status" [selected]="c.status === v.status">
+                            {{ c.titulo }}
+                          </option>
+                        }
+                      </select>
+                      <button
+                        type="button"
+                        class="btn btn-fantasma btn-icone min-h-10 min-w-10"
+                        [attr.aria-label]="'Editar ' + v.placa"
+                        (click)="abrirEdicao(v)"
+                      >
+                        <lui-icone nome="Pencil" [tamanho]="16" />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-fantasma btn-icone min-h-10 min-w-10 hover:!text-perigo"
+                        [attr.aria-label]="'Remover ' + v.placa"
+                        (click)="remover(v)"
+                      >
+                        <lui-icone nome="Trash2" [tamanho]="16" />
+                      </button>
+                    </div>
+                  </li>
+                } @empty {
+                  <li
+                    class="grid flex-1 place-items-center rounded-xl border border-dashed border-lui-line px-3 py-6 text-center text-xs font-bold text-texto-3"
+                  >
+                    Nenhum veículo nesta etapa.
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+  }
+  @default {
+    <div class="grid gap-3 md:grid-cols-3" aria-busy="true" aria-label="Carregando frota">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="flex flex-col gap-2 rounded-2xl border border-lui-line p-2">
+          <lui-esqueleto altura="1.5rem" class="w-1/2" />
+          <lui-esqueleto altura="8rem" />
+          <lui-esqueleto altura="8rem" />
+        </div>
+      }
+    </div>
+  }
+}
+
+<lui-dialogo
+  [aberto]="dialogoAberto()"
+  [titulo]="editando() ? 'Editar registro' : 'Registrar veículo'"
+  (fechar)="dialogoAberto.set(false)"
+>
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="placa" class="campo-rotulo">Placa</label>
+        <input
+          id="placa"
+          class="campo uppercase"
+          formControlName="placa"
+          placeholder="ABC-1D23"
+          autocomplete="off"
+          (input)="formatarPlaca($event)"
+        />
+        @if (invalido('placa')) {
+          <p class="campo-erro">Informe uma placa válida (ex.: ABC-1D23).</p>
+        }
+      </div>
+      <div>
+        <label for="equip" class="campo-rotulo">Veículo / equipamento</label>
+        <select id="equip" class="campo" formControlName="equipamento">
+          @for (e of equipamentos; track e) {
+            <option [value]="e">{{ e }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="defeito" class="campo-rotulo">Defeito</label>
+      <textarea
+        id="defeito"
+        class="campo"
+        formControlName="defeito"
+        maxlength="160"
+        placeholder="Descreva o problema encontrado"
+      ></textarea>
+      @if (invalido('defeito')) {
+        <p class="campo-erro">Descreva o defeito.</p>
+      }
+    </div>
+    <fieldset>
+      <legend class="campo-rotulo">Gravidade</legend>
+      <div class="grid grid-cols-3 gap-2">
+        @for (g of listaGravidades; track g[0]) {
+          <label
+            class="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-black transition-colors"
+            [style.color]="form.controls.gravidade.value === g[0] ? g[1].cor : null"
+            [style.border-color]="
+              form.controls.gravidade.value === g[0] ? g[1].cor : 'var(--color-lui-line)'
+            "
+            [style.background]="
+              form.controls.gravidade.value === g[0] ? g[1].cor + '1a' : 'transparent'
+            "
+          >
+            <input type="radio" class="sr-only" formControlName="gravidade" [value]="g[0]" />
+            {{ g[1].rotulo }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label for="data-reg" class="campo-rotulo">Data do registro</label>
+      <input
+        id="data-reg"
+        type="date"
+        class="campo"
+        formControlName="registradoEm"
+        [max]="dataMaxima"
+      />
+    </div>
+    <div class="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button type="button" class="btn btn-fantasma" (click)="dialogoAberto.set(false)">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        <lui-icone nome="Save" [tamanho]="18" /> {{ salvando() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</lui-dialogo>

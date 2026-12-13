@@ -1,0 +1,104 @@
+<div class="home">
+  <!-- Background grid -->
+  <div class="home__grid-bg"></div>
+
+  <!-- Header -->
+  <header class="home__header">
+    <div class="home__header-info">
+      <span class="home__eyebrow">Agente Ativo</span>
+      <h1 class="home__name">{{ nome() }}</h1>
+      <div class="home__badge-row">
+        <div class="home__level-badge">
+          <lui-icon name="star" [size]="10" [fill]="true"></lui-icon>
+          Nível {{ nivel() }}
+        </div>
+        <span class="home__role">// {{ cargo() }}</span>
+      </div>
+    </div>
+
+    <div class="home__header-actions">
+      <button (click)="onLogout()" aria-label="Sair" class="home__logout-btn">
+        <lui-icon name="log-out" [size]="16" color="#ff4d4d"></lui-icon>
+      </button>
+
+      <div class="home__avatar">
+        {{ iniciais() }}
+        <span class="home__avatar-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="home__content">
+    <!-- XP Card -->
+    <div class="home__xp-card">
+      <div class="home__xp-header">
+        <div class="home__xp-label">
+          <lui-icon name="zap" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
+          <span>XP da Missão</span>
+        </div>
+        <span class="home__xp-value">{{ xpAtual() }} / {{ xpProximo() }} XP</span>
+      </div>
+      <div class="home__xp-track">
+        <div class="home__xp-fill" [style.width.%]="xpPercent()"></div>
+      </div>
+      <p class="home__xp-hint">{{ xpRestante() }} XP para o Nível {{ nivel() + 1 }}</p>
+    </div>
+
+    <!-- Hero card com CTA -->
+    <div class="home__hero-card">
+      <div class="home__hero-line"></div>
+      <div class="home__hero-content">
+        <div class="home__hero-image float-anim">
+          <img src="/lui-hero.png" alt="LUI herói" width="90" height="90" />
+        </div>
+        <div class="home__hero-info">
+          <div>
+            <p class="home__hero-eyebrow">{{ emAndamento() ? 'Missão em andamento' : 'Missão disponível' }}</p>
+            <h2 class="home__hero-title">
+              {{ missao.titulo }} — <span class="home__hero-zone">{{ missao.zona }}</span>
+            </h2>
+            <p class="home__hero-shift">Turno {{ missao.turno }} · {{ missao.horario }}</p>
+          </div>
+          <button (click)="onStartJourney()" class="home__cta neon-pulse">
+            {{ emAndamento() ? 'Continuar' : 'Iniciar Agora' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acesso rápido -->
+    <div class="home__quick-grid">
+      <lui-quick-card
+        icon="calendar"
+        title="Escalas"
+        subtitle="Ver próximos turnos"
+        (onClick)="openEscala()"
+      ></lui-quick-card>
+      <lui-quick-card icon="truck" title="Veículo" [subtitle]="missao.veiculo"></lui-quick-card>
+    </div>
+
+    <!-- Ranking -->
+    <lui-ranking-carousel></lui-ranking-carousel>
+  </div>
+
+  <!-- Modal de escalas -->
+  @if (escalaOpen()) {
+    <lui-escala-modal (onClose)="closeEscala()"></lui-escala-modal>
+  }
+
+  <!-- Navegação inferior -->
+  <lui-bottom-nav [active]="activeTab()" (onChange)="onNavChange($event)"></lui-bottom-nav>
+
+  <!-- Modais de alerta acionados pela navegação inferior -->
+  <lui-alert-acidente-modal
+    [isOpen]="acidenteOpen()"
+    (onConfirm)="confirmarAcidente()"
+    (onCancel)="cancelarAcidente()"
+  ></lui-alert-acidente-modal>
+
+  <lui-alert-atraso-modal
+    [isOpen]="atrasoOpen()"
+    (onConfirm)="confirmarAtraso()"
+    (onCancel)="cancelarAtraso()"
+  ></lui-alert-atraso-modal>
+</div>

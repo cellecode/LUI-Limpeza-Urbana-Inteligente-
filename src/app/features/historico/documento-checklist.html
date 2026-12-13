@@ -1,0 +1,251 @@
+<section
+  class="doc-imprimivel overflow-hidden rounded-2xl bg-white text-slate-900 shadow-[0_18px_40px_rgb(0_0_0/0.35)]"
+  aria-labelledby="titulo-doc"
+>
+  <!-- Cabeçalho do documento -->
+  <header
+    class="flex flex-col gap-4 border-b-4 border-[#00c853] px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-8"
+  >
+    <div>
+      <p class="text-2xl font-black tracking-[0.2em] text-[#047857]">LUI</p>
+      <h2 id="titulo-doc" class="mt-1 text-xl font-black">Checklist de viagem</h2>
+      <p class="text-sm font-semibold text-slate-500">Respostas e fotos enviadas pelo motorista</p>
+    </div>
+    <div class="flex items-start gap-3 sm:flex-col sm:items-end">
+      <div class="sm:text-right">
+        <p class="text-lg font-black">{{ viagem().placa }}</p>
+        <p class="text-sm font-semibold text-slate-500">
+          {{ viagem().inicio | date: 'dd/MM/yyyy' }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="nao-imprimir ml-auto inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-100 sm:ml-0"
+        (click)="imprimir()"
+      >
+        <lui-icone nome="Printer" [tamanho]="18" /> Imprimir / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Identificação -->
+  <dl
+    class="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-slate-200 bg-slate-50 px-5 py-4 text-sm sm:grid-cols-4 sm:px-8"
+  >
+    <div>
+      <dt class="text-[11px] font-black uppercase tracking-wider text-slate-500">Motorista</dt>
+      <dd class="font-bold">{{ viagem().motorista }}</dd>
+    </div>
+    <div>
+      <dt class="text-[11px] font-black uppercase tracking-wider text-slate-500">Veículo</dt>
+      <dd class="font-bold">{{ viagem().placa }} · {{ viagem().tipoVeiculo }}</dd>
+    </div>
+    <div>
+      <dt class="text-[11px] font-black uppercase tracking-wider text-slate-500">Rota</dt>
+      <dd class="font-bold">{{ viagem().rota }}</dd>
+    </div>
+    <div>
+      <dt class="text-[11px] font-black uppercase tracking-wider text-slate-500">
+        Checklist enviado
+      </dt>
+      <dd class="font-bold">{{ viagem().checklistEnviadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <div class="px-5 py-6 sm:px-8">
+    <!-- Totais -->
+    <div class="flex flex-wrap gap-2" aria-label="Resumo das respostas">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-800 ring-1 ring-emerald-200"
+      >
+        <lui-icone nome="Check" [tamanho]="13" /> {{ totais().conforme }} conforme(s)
+      </span>
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-black text-red-700 ring-1 ring-red-200"
+      >
+        <lui-icone nome="X" [tamanho]="13" /> {{ totais().naoConforme }} não conforme(s)
+      </span>
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-600 ring-1 ring-slate-200"
+      >
+        <lui-icone nome="Minus" [tamanho]="13" /> {{ totais().naoSeAplica }} não se aplica
+      </span>
+      <span class="inline-flex items-center px-1 text-xs font-bold text-slate-500"
+        >{{ totais().total }} itens verificados</span
+      >
+    </div>
+
+    <!-- Respostas -->
+    @for (secao of viagem().checklist; track secao.titulo; let s = $index) {
+      <section class="secao-checklist mt-6" [attr.aria-labelledby]="'secao-' + s">
+        <h3
+          [id]="'secao-' + s"
+          class="mb-2 border-b border-slate-200 pb-1.5 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+        >
+          {{ s + 1 }}. {{ secao.titulo }}
+        </h3>
+        <ol class="divide-y divide-slate-100">
+          @for (item of secao.itens; track item.pergunta; let i = $index) {
+            <li
+              class="py-2.5"
+              [style.background]="
+                item.resposta === 'nao-conforme' ? 'rgb(254 242 242 / 0.7)' : null
+              "
+            >
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm font-bold">
+                  <span class="mr-1 text-slate-400">{{ s + 1 }}.{{ i + 1 }}</span>
+                  {{ item.pergunta }}
+                </p>
+                <div
+                  class="grid shrink-0 grid-cols-3 gap-1.5 sm:flex"
+                  role="radiogroup"
+                  [attr.aria-label]="'Resposta: ' + item.pergunta"
+                >
+                  @for (op of opcoes; track op.valor) {
+                    @let marcada = item.resposta === op.valor;
+                    <span
+                      role="radio"
+                      [attr.aria-checked]="marcada"
+                      aria-disabled="true"
+                      class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-1.5 py-1 text-[11px] font-extrabold sm:justify-start sm:px-2"
+                      [style.border-color]="marcada ? op.cor : '#e2e8f0'"
+                      [style.color]="marcada ? op.cor : '#94a3b8'"
+                      [style.background]="marcada ? op.cor + '14' : 'transparent'"
+                    >
+                      <span
+                        class="grid size-4 place-items-center rounded border"
+                        [style.border-color]="marcada ? op.cor : '#cbd5e1'"
+                        [style.background]="marcada ? op.cor : 'transparent'"
+                      >
+                        @if (marcada) {
+                          <lui-icone
+                            [nome]="op.icone"
+                            [tamanho]="11"
+                            [espessura]="3.5"
+                            class="text-white"
+                          />
+                        }
+                      </span>
+                      {{ op.rotulo }}
+                    </span>
+                  }
+                </div>
+              </div>
+              @if (item.observacao) {
+                <p
+                  class="mt-1.5 rounded-lg border-l-4 px-3 py-1.5 text-xs font-semibold"
+                  [class]="
+                    item.resposta === 'nao-conforme'
+                      ? 'border-red-400 bg-red-50 text-red-800'
+                      : 'border-slate-300 bg-slate-50 text-slate-600'
+                  "
+                >
+                  <span class="font-black">Observação do motorista:</span> {{ item.observacao }}
+                </p>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    } @empty {
+      <p
+        class="mt-6 rounded-xl bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500"
+      >
+        O motorista não enviou o checklist desta viagem.
+      </p>
+    }
+
+    <!-- Fotos -->
+    <section class="mt-8" aria-labelledby="titulo-fotos">
+      <h3
+        id="titulo-fotos"
+        class="mb-3 border-b border-slate-200 pb-1.5 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+      >
+        Fotos anexadas ({{ viagem().fotos.length }})
+      </h3>
+      @if (viagem().fotos.length) {
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          @for (f of viagem().fotos; track f.id; let i = $index) {
+            <li>
+              <figure class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <button
+                  type="button"
+                  class="group relative block w-full"
+                  [attr.aria-label]="'Ampliar foto: ' + f.legenda"
+                  (click)="fotoAberta.set(i)"
+                >
+                  <img
+                    [src]="f.url"
+                    [alt]="f.legenda"
+                    loading="lazy"
+                    width="960"
+                    height="720"
+                    class="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-[1.03]"
+                  />
+                </button>
+                <figcaption class="px-2.5 py-2">
+                  <span class="block text-xs font-extrabold">{{ f.legenda }}</span>
+                  <span class="block text-[11px] font-semibold text-slate-500">{{
+                    f.enviadaEm | date: 'dd/MM/yyyy HH:mm'
+                  }}</span>
+                </figcaption>
+              </figure>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p
+          class="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500"
+        >
+          Nenhuma foto anexada a esta viagem.
+        </p>
+      }
+    </section>
+
+    <p class="mt-8 border-t border-slate-200 pt-3 text-xs font-semibold text-slate-500">
+      Checklist respondido por <strong class="text-slate-700">{{ viagem().motorista }}</strong> pelo
+      app LUI em {{ viagem().checklistEnviadoEm | date: "dd/MM/yyyy 'às' HH:mm" }}.
+    </p>
+  </div>
+</section>
+
+<lui-dialogo
+  [aberto]="foto() !== null"
+  [titulo]="foto()?.legenda ?? ''"
+  [largo]="true"
+  (fechar)="fotoAberta.set(null)"
+>
+  @if (foto(); as f) {
+    <div class="flex flex-col gap-3" tabindex="-1" (keydown)="teclaFoto($event)">
+      <img [src]="f.url" [alt]="f.legenda" class="max-h-[62dvh] w-full rounded-xl object-contain" />
+      <div class="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          class="btn btn-secundario btn-icone"
+          aria-label="Foto anterior"
+          [disabled]="viagem().fotos.length < 2"
+          (click)="navegarFoto(-1)"
+        >
+          <lui-icone nome="ChevronLeft" />
+        </button>
+        <p class="text-center text-sm font-bold text-texto-2">
+          {{ (fotoAberta() ?? 0) + 1 }} de {{ viagem().fotos.length }} · enviada em
+          {{ f.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+        <button
+          type="button"
+          class="btn btn-secundario btn-icone"
+          aria-label="Próxima foto"
+          [disabled]="viagem().fotos.length < 2"
+          (click)="navegarFoto(1)"
+        >
+          <lui-icone nome="ChevronRight" />
+        </button>
+      </div>
+      <a [href]="f.url" target="_blank" rel="noopener" class="btn btn-fantasma self-center"
+        ><lui-icone nome="Download" [tamanho]="16" /> Abrir original</a
+      >
+    </div>
+  }
+</lui-dialogo>

@@ -1,0 +1,230 @@
+<lui-cabecalho-pagina
+  sobrelinha="Módulo tráfego"
+  titulo="Histórico de viagens"
+  descricao="Consulte as viagens encerradas, baixe relatórios e compartilhe com a equipe."
+  voltarPara="/dashboard"
+>
+  <button
+    type="button"
+    class="btn btn-secundario"
+    [disabled]="viagens.estado() !== 'pronto' || filtradas().length === 0"
+    (click)="exportar()"
+  >
+    <lui-icone nome="Download" [tamanho]="18" /> Exportar CSV
+  </button>
+</lui-cabecalho-pagina>
+
+<!-- Filtros -->
+<section class="cartao mb-5 p-4" aria-label="Filtros">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-end">
+    <div class="flex-1">
+      <label for="busca-hist" class="campo-rotulo">{{ rotuloBusca() }}</label>
+      <div class="relative">
+        <lui-icone
+          nome="Search"
+          [tamanho]="16"
+          class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+        />
+        <input
+          #campo1
+          id="busca-hist"
+          type="search"
+          class="campo pl-10"
+          placeholder="Digite para buscar"
+          [value]="busca()"
+          (input)="definirBusca(campo1.value)"
+        />
+      </div>
+    </div>
+    <div class="lg:w-52">
+      <label for="data-hist" class="campo-rotulo">Data</label>
+      <input
+        #campo2
+        id="data-hist"
+        type="date"
+        class="campo"
+        [value]="data()"
+        (change)="definirData(campo2.value)"
+      />
+    </div>
+    @if (temFiltro()) {
+      <button type="button" class="btn btn-fantasma" (click)="limpar()">
+        <lui-icone nome="X" [tamanho]="16" /> Limpar filtros
+      </button>
+    }
+  </div>
+  <div
+    class="relative -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0"
+    role="group"
+    aria-label="Buscar em"
+  >
+    @for (c of campos; track c.id) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="campo() === c.id"
+        (click)="definirCampo(c.id)"
+      >
+        <lui-icone [nome]="c.icone" [tamanho]="14" /> {{ c.rotulo }}
+      </button>
+    }
+  </div>
+</section>
+
+@switch (viagens.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="viagens.erro() ?? ''" (tentarNovamente)="viagens.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (filtradas().length === 0) {
+      <div class="cartao">
+        @if (temFiltro()) {
+          <lui-estado-vazio
+            icone="SearchX"
+            titulo="Nenhuma viagem encontrada"
+            descricao="Não há viagens que correspondam aos filtros informados."
+          >
+            <button type="button" class="btn btn-secundario" (click)="limpar()">
+              Limpar filtros
+            </button>
+          </lui-estado-vazio>
+        } @else {
+          <lui-estado-vazio
+            icone="Route"
+            titulo="Nenhuma viagem registrada"
+            descricao="As viagens aparecem aqui assim que os motoristas encerram suas rotas."
+          />
+        }
+      </div>
+    } @else {
+      <p class="mb-3 text-xs font-bold text-texto-3" aria-live="polite">
+        {{ filtradas().length }}
+        {{ filtradas().length === 1 ? 'viagem encontrada' : 'viagens encontradas' }}
+      </p>
+
+      <!-- Tabela (desktop) -->
+      <div class="relative cartao hidden overflow-hidden md:block">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+          >
+            <tr>
+              <th scope="col" class="px-4 py-3">Motorista</th>
+              <th scope="col" class="px-4 py-3">Veículo</th>
+              <th scope="col" class="px-4 py-3">Encerramento</th>
+              <th scope="col" class="px-4 py-3">Data</th>
+              <th scope="col" class="px-4 py-3 text-right">Distância</th>
+              <th scope="col" class="px-4 py-3 text-right"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of filtradas(); track v.id) {
+              <tr class="border-b border-lui-line/60 last:border-0 hover:bg-white/[0.02]">
+                <td class="px-4 py-3">
+                  <a [routerLink]="['/historico', v.id]" class="font-black hover:text-neon">{{
+                    v.motorista
+                  }}</a>
+                  <p class="text-xs font-bold text-texto-3">Rota {{ v.rota }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-black text-mint">{{ v.placa }}</p>
+                  <p class="text-xs font-bold text-texto-3">{{ v.tipoVeiculo }}</p>
+                </td>
+                <td class="px-4 py-3 font-semibold text-texto-2">{{ v.local }}</td>
+                <td class="whitespace-nowrap px-4 py-3">
+                  <p class="font-bold">{{ v.inicio | date: 'dd/MM/yyyy' }}</p>
+                  <p class="text-xs font-bold text-texto-3">
+                    {{ v.inicio | date: 'HH:mm' }}–{{ v.fim | date: 'HH:mm' }} · {{ duracao(v) }}
+                  </p>
+                </td>
+                <td class="px-4 py-3 text-right font-bold">{{ v.distanciaKm | number }} km</td>
+                <td class="px-4 py-3">
+                  <div class="flex justify-end gap-1">
+                    <a
+                      [routerLink]="['/historico', v.id]"
+                      class="btn btn-fantasma btn-icone"
+                      [attr.aria-label]="'Ver detalhes da viagem ' + v.placa"
+                      ><lui-icone nome="Eye" [tamanho]="18"
+                    /></a>
+                    <button
+                      type="button"
+                      class="btn btn-fantasma btn-icone"
+                      [attr.aria-label]="'Baixar relatório da viagem ' + v.placa"
+                      (click)="acoes.baixar(v)"
+                    >
+                      <lui-icone nome="Download" [tamanho]="18" />
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-fantasma btn-icone"
+                      [attr.aria-label]="'Compartilhar viagem ' + v.placa"
+                      (click)="acoes.compartilhar(v)"
+                    >
+                      <lui-icone nome="Share2" [tamanho]="18" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cartões (mobile) -->
+      <ul class="flex flex-col gap-3 md:hidden">
+        @for (v of filtradas(); track v.id) {
+          <li class="cartao p-4">
+            <a [routerLink]="['/historico', v.id]" class="block">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-black">{{ v.motorista }}</p>
+                  <p class="text-sm font-black text-mint">{{ v.placa }} · {{ v.tipoVeiculo }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm font-black">{{ v.inicio | date: 'dd/MM' }}</p>
+                  <p class="text-xs font-bold text-texto-3">{{ v.fim | date: 'HH:mm' }}</p>
+                </div>
+              </div>
+              <p class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-texto-2">
+                <lui-icone nome="MapPin" [tamanho]="14" class="text-texto-3" /> {{ v.local }}
+              </p>
+              <p class="mt-1 text-xs font-bold text-texto-3">
+                {{ v.distanciaKm | number }} km · {{ duracao(v) }} de rota
+              </p>
+            </a>
+            <div class="mt-3 grid grid-cols-[1fr_auto_auto] gap-2 border-t border-lui-line pt-3">
+              <a [routerLink]="['/historico', v.id]" class="btn btn-secundario"
+                ><lui-icone nome="Eye" [tamanho]="16" /> Detalhes</a
+              >
+              <button
+                type="button"
+                class="btn btn-secundario btn-icone"
+                [attr.aria-label]="'Baixar relatório da viagem ' + v.placa"
+                (click)="acoes.baixar(v)"
+              >
+                <lui-icone nome="Download" [tamanho]="18" />
+              </button>
+              <button
+                type="button"
+                class="btn btn-secundario btn-icone"
+                [attr.aria-label]="'Compartilhar viagem ' + v.placa"
+                (click)="acoes.compartilhar(v)"
+              >
+                <lui-icone nome="Share2" [tamanho]="18" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div class="flex flex-col gap-3" aria-busy="true" aria-label="Carregando viagens">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <lui-esqueleto altura="5.5rem" />
+      }
+    </div>
+  }
+}

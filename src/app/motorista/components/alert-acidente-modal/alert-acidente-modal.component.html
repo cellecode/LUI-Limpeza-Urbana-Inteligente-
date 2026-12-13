@@ -1,0 +1,25 @@
+@if (isOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card modal-card--danger">
+      <div class="modal-icon-wrap">
+        <div class="modal-icon-circle modal-icon-circle--danger">
+          <lui-icon name="alert-triangle" [size]="32" color="#ff4d4d"></lui-icon>
+        </div>
+      </div>
+
+      <h3 class="modal-title">Alerta de Acidente</h3>
+
+      <div class="modal-message modal-message--danger">
+        <p>
+          Avisaremos ao setor de tráfego sobre o acidente para que entre em contato
+          com você o mais breve possível.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button (click)="onCancel.emit()" class="modal-btn modal-btn--secondary">Cancelar</button>
+        <button (click)="onConfirm.emit()" class="modal-btn modal-btn--danger">Enviar</button>
+      </div>
+    </div>
+  </div>
+}

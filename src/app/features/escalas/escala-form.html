@@ -1,0 +1,268 @@
+@switch (estado()) {
+  @case ('carregando') {
+    <div aria-busy="true" aria-label="Carregando escala" class="flex flex-col gap-4">
+      <lui-esqueleto altura="3.5rem" class="max-w-md" />
+      <lui-esqueleto altura="6rem" />
+      <lui-esqueleto altura="16rem" />
+    </div>
+  }
+  @case ('nao-encontrada') {
+    <lui-cabecalho-pagina titulo="Escala não encontrada" voltarPara="/escalas" />
+    <div class="cartao">
+      <lui-estado-vazio icone="SearchX" titulo="Esta escala não existe ou foi excluída">
+        <a routerLink="/escalas" class="btn btn-secundario">Ver escalas</a>
+      </lui-estado-vazio>
+    </div>
+  }
+  @case ('erro') {
+    <lui-cabecalho-pagina titulo="Editar escala" voltarPara="/escalas" />
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="erroCarga()" (tentarNovamente)="carregar(id() ?? '')" />
+    </div>
+  }
+  @default {
+    <lui-cabecalho-pagina
+      sobrelinha="Planejamento operacional"
+      [titulo]="original() ? 'Editar escala' : 'Nova escala'"
+      descricao="Defina data, turno e os veículos escalados. Linhas sem condutor e placa são ignoradas."
+      [voltarPara]="original() ? '/escalas/' + original()!.id : '/escalas'"
+    />
+
+    <form [formGroup]="form" novalidate>
+      <section class="cartao grid gap-4 p-4 sm:grid-cols-2 lg:max-w-2xl" aria-label="Dados gerais">
+        <div>
+          <label for="data-escala" class="campo-rotulo">Data</label>
+          <input id="data-escala" type="date" class="campo" formControlName="data" />
+          @if (form.controls.data.invalid && form.controls.data.touched) {
+            <p class="campo-erro">Informe a data.</p>
+          }
+        </div>
+        <div>
+          <label for="turno-escala" class="campo-rotulo">Turno</label>
+          <select id="turno-escala" class="campo" formControlName="turno">
+            @for (t of turnos; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+      </section>
+
+      <div class="mb-3 mt-6 flex items-center justify-between gap-3">
+        <h2 class="rotulo-secao">Veículos escalados · {{ linhas.length }}</h2>
+        <button type="button" class="btn btn-secundario btn-sm" (click)="adicionarLinha()">
+          <lui-icone nome="Plus" [tamanho]="16" /> Adicionar linha
+        </button>
+      </div>
+
+      @if (erroPublicar()) {
+        <div
+          role="alert"
+          class="mb-3 flex items-start gap-2 rounded-xl border border-perigo/40 bg-perigo/10 px-3 py-2.5 text-sm font-bold text-[#fecaca]"
+        >
+          <lui-icone nome="AlertCircle" [tamanho]="18" class="mt-px" /> {{ erroPublicar() }}
+        </div>
+      }
+
+      <!-- Tabela (desktop) -->
+      <div class="relative cartao hidden overflow-x-auto rolagem-fina lg:block">
+        <table class="w-max min-w-full text-left text-sm">
+          <thead
+            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+          >
+            <tr>
+              <th scope="col" class="w-10 px-3 py-3">#</th>
+              @for (c of colunas; track c.campo) {
+                <th scope="col" class="px-2 py-3" [class]="c.largura">{{ c.rotulo }}</th>
+              }
+              <th scope="col" class="px-2 py-3"><span class="sr-only">Remover</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linha of linhas.controls; track linha; let i = $index) {
+              <tr
+                class="border-b border-lui-line/60 last:border-0"
+                [style.background]="linhaIncompleta(linha) ? 'rgb(239 68 68 / 0.1)' : null"
+              >
+                <td class="px-3 py-2 text-xs font-black text-texto-3">{{ i + 1 }}</td>
+                @for (c of colunas; track c.campo) {
+                  <td class="px-1 py-1.5">
+                    @switch (c.tipo) {
+                      @case ('select') {
+                        <select
+                          class="campo min-h-10 text-sm"
+                          [formControl]="textoControl(linha, c.campo)"
+                          [attr.aria-label]="c.rotulo + ' da linha ' + (i + 1)"
+                        >
+                          @for (o of c.opcoes ?? []; track o) {
+                            <option [value]="o">{{ o }}</option>
+                          }
+                        </select>
+                      }
+                      @case ('number') {
+                        <input
+                          type="number"
+                          min="0"
+                          inputmode="numeric"
+                          class="campo min-h-10 text-sm"
+                          [formControl]="numeroControl(linha, c.campo)"
+                          [attr.aria-label]="c.rotulo + ' da linha ' + (i + 1)"
+                        />
+                      }
+                      @default {
+                        @if (c.campo === 'placa') {
+                          <input
+                            class="campo min-h-10 text-sm uppercase"
+                            [formControl]="textoControl(linha, c.campo)"
+                            placeholder="ABC-1D23"
+                            (input)="formatarPlaca(linha, $event)"
+                            [attr.aria-label]="'Placa da linha ' + (i + 1)"
+                          />
+                        } @else {
+                          <input
+                            [type]="c.tipo"
+                            class="campo min-h-10 text-sm"
+                            [formControl]="textoControl(linha, c.campo)"
+                            [attr.aria-label]="c.rotulo + ' da linha ' + (i + 1)"
+                          />
+                        }
+                      }
+                    }
+                  </td>
+                }
+                <td class="px-2 py-1.5">
+                  <button
+                    type="button"
+                    class="btn btn-fantasma btn-icone min-h-10 min-w-10 hover:!text-perigo"
+                    [attr.aria-label]="'Remover linha ' + (i + 1)"
+                    (click)="removerLinha(i)"
+                  >
+                    <lui-icone nome="Trash2" [tamanho]="16" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cartões (mobile/tablet) -->
+      <ol class="flex flex-col gap-3 lg:hidden">
+        @for (linha of linhas.controls; track linha; let i = $index) {
+          <li
+            class="cartao p-4"
+            [style.border-color]="linhaIncompleta(linha) ? 'rgb(239 68 68 / 0.6)' : null"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-sm font-black text-mint">Veículo {{ i + 1 }}</span>
+              <button
+                type="button"
+                class="btn btn-fantasma btn-sm hover:!text-perigo"
+                (click)="removerLinha(i)"
+              >
+                <lui-icone nome="Trash2" [tamanho]="16" /> Remover
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              @for (c of colunas; track c.campo) {
+                <div [class.col-span-2]="c.campo === 'condutor' || c.campo === 'destinacao'">
+                  <label class="campo-rotulo" [for]="'m-' + c.campo + '-' + i">{{
+                    c.rotulo
+                  }}</label>
+                  @switch (c.tipo) {
+                    @case ('select') {
+                      <select
+                        class="campo"
+                        [id]="'m-' + c.campo + '-' + i"
+                        [formControl]="textoControl(linha, c.campo)"
+                      >
+                        @for (o of c.opcoes ?? []; track o) {
+                          <option [value]="o">{{ o }}</option>
+                        }
+                      </select>
+                    }
+                    @case ('number') {
+                      <input
+                        type="number"
+                        min="0"
+                        inputmode="numeric"
+                        class="campo"
+                        [id]="'m-' + c.campo + '-' + i"
+                        [formControl]="numeroControl(linha, c.campo)"
+                      />
+                    }
+                    @default {
+                      @if (c.campo === 'placa') {
+                        <input
+                          class="campo uppercase"
+                          [id]="'m-placa-' + i"
+                          [formControl]="textoControl(linha, c.campo)"
+                          placeholder="ABC-1D23"
+                          (input)="formatarPlaca(linha, $event)"
+                        />
+                      } @else {
+                        <input
+                          [type]="c.tipo"
+                          class="campo"
+                          [id]="'m-' + c.campo + '-' + i"
+                          [formControl]="textoControl(linha, c.campo)"
+                        />
+                      }
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+      <button
+        type="button"
+        class="btn btn-secundario mt-3 w-full lg:hidden"
+        (click)="adicionarLinha()"
+      >
+        <lui-icone nome="Plus" [tamanho]="16" /> Adicionar veículo
+      </button>
+
+      <!-- Ações -->
+      <div
+        class="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 -mx-4 mt-6 flex flex-col-reverse gap-2 border-t border-lui-line bg-lui-bg/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end lg:bottom-0 lg:mx-0 lg:rounded-2xl lg:border lg:px-4"
+      >
+        <a
+          [routerLink]="original() ? ['/escalas', original()!.id] : '/escalas'"
+          class="btn btn-fantasma"
+          >Cancelar</a
+        >
+        @if (original()?.status === 'publicada') {
+          <button
+            type="button"
+            class="btn btn-primario"
+            [disabled]="salvando() !== null"
+            (click)="salvar('publicada')"
+          >
+            <lui-icone nome="Save" [tamanho]="18" />
+            {{ salvando() ? 'Salvando…' : 'Salvar alterações' }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="salvando() !== null"
+            (click)="salvar('rascunho')"
+          >
+            <lui-icone nome="Save" [tamanho]="18" />
+            {{ salvando() === 'rascunho' ? 'Salvando…' : 'Salvar rascunho' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primario"
+            [disabled]="salvando() !== null"
+            (click)="salvar('publicada')"
+          >
+            <lui-icone nome="Send" [tamanho]="18" />
+            {{ salvando() === 'publicada' ? 'Publicando…' : 'Publicar escala' }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+}

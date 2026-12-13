@@ -1,0 +1,58 @@
+<div
+  class="escala-backdrop"
+  (click)="onClose.emit()"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Planilha de escalas"
+>
+  <div class="escala-modal" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="escala-modal__header">
+      <div class="escala-modal__title-wrap">
+        <lui-icon name="calendar" [size]="18" color="#39ff14"></lui-icon>
+        <div class="escala-modal__title-col">
+          <span class="escala-modal__title">Escala de Turnos</span>
+          <span class="escala-modal__subtitle">{{ subtitulo() }}</span>
+        </div>
+      </div>
+      <button (click)="onClose.emit()" aria-label="Fechar" class="escala-modal__close">
+        <lui-icon name="x" [size]="16" color="#ff4d4d"></lui-icon>
+      </button>
+    </div>
+
+    <!-- Spreadsheet -->
+    <div class="escala-modal__table-wrap">
+      <table class="escala-modal__table">
+        <thead>
+          <tr>
+            @for (col of colunas; track col) {
+              <th>{{ col }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (!linhas().length) {
+            <tr>
+              <td [attr.colspan]="colunas.length">Quando o tráfego publicar a escala, ela aparece aqui.</td>
+            </tr>
+          }
+          @for (linha of linhas(); track $index) {
+            <tr [class.escala-modal__row--odd]="$index % 2 !== 0">
+              @for (cel of linha; track $index) {
+                <td [class.escala-modal__cell--full]="cel === 'CHEIO'">
+                  {{ cel }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="escala-modal__footer">
+      <span>{{ linhas().length }} veículos em operação</span>
+      <span class="escala-modal__footer-accent">Setor NL // Salvador</span>
+    </div>
+  </div>
+</div>

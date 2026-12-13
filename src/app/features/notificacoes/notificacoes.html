@@ -1,0 +1,105 @@
+<lui-cabecalho-pagina
+  sobrelinha="Central de avisos"
+  titulo="Notificações"
+  descricao="Alertas da operação e avisos do sistema."
+>
+  <button
+    type="button"
+    class="btn btn-secundario"
+    [disabled]="notif.naoLidas() === 0"
+    (click)="notif.marcarTodas()"
+  >
+    <lui-icone nome="CheckCheck" [tamanho]="18" /> Marcar todas como lidas
+  </button>
+</lui-cabecalho-pagina>
+
+<div class="mb-4 flex gap-2" role="group" aria-label="Filtro">
+  <button
+    type="button"
+    class="chip"
+    [attr.aria-pressed]="!soNaoLidas()"
+    (click)="soNaoLidas.set(false)"
+  >
+    Todas
+  </button>
+  <button
+    type="button"
+    class="chip"
+    [attr.aria-pressed]="soNaoLidas()"
+    (click)="soNaoLidas.set(true)"
+  >
+    Não lidas · {{ notif.naoLidas() }}
+  </button>
+</div>
+
+@switch (notif.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="notif.erro() ?? ''" (tentarNovamente)="notif.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (lista().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="BellOff"
+          [titulo]="soNaoLidas() ? 'Tudo em dia!' : 'Nenhuma notificação'"
+          [descricao]="
+            soNaoLidas()
+              ? 'Você não tem notificações não lidas.'
+              : 'Os alertas da operação aparecerão aqui.'
+          "
+        />
+      </div>
+    } @else {
+      <ul class="relative cartao divide-y divide-lui-line overflow-hidden">
+        @for (n of lista(); track n.id) {
+          <li>
+            <button
+              type="button"
+              class="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-white/[0.03]"
+              [style.background]="n.lida ? null : 'rgb(57 255 20 / 0.03)'"
+              (click)="abrir(n)"
+            >
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-xl border"
+                [class]="estilo[n.tipo].classe"
+              >
+                <lui-icone [nome]="estilo[n.tipo].icone" [tamanho]="18" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-start justify-between gap-3">
+                  <span class="font-black" [class.text-texto-2]="n.lida">{{ n.titulo }}</span>
+                  <span class="shrink-0 text-xs font-bold text-texto-3">{{
+                    n.criadaEm | date: 'dd/MM HH:mm'
+                  }}</span>
+                </span>
+                <span class="mt-0.5 block text-sm font-semibold text-texto-2">{{
+                  n.descricao
+                }}</span>
+                @if (n.link) {
+                  <span class="mt-1 inline-flex items-center gap-1 text-xs font-black text-mint"
+                    >Abrir <lui-icone nome="ChevronRight" [tamanho]="14"
+                  /></span>
+                }
+              </span>
+              @if (!n.lida) {
+                <span
+                  class="mt-2 size-2.5 shrink-0 rounded-full bg-neon"
+                  aria-label="Não lida"
+                ></span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div class="flex flex-col gap-2" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <lui-esqueleto altura="5rem" />
+      }
+    </div>
+  }
+}

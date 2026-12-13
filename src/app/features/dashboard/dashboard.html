@@ -1,0 +1,349 @@
+<lui-cabecalho-pagina
+  sobrelinha="Agente ativo"
+  [titulo]="'Olá, ' + (auth.usuario()?.nome ?? '')"
+  [descricao]="auth.usuario()?.cargo ?? ''"
+>
+  <span class="selo border-ambar/60 bg-ambar/10 py-1 text-ambar">
+    <lui-icone nome="Star" [tamanho]="12" [preenchido]="true" /> Nível {{ auth.usuario()?.nivel }}
+  </span>
+</lui-cabecalho-pagina>
+
+<!-- Atalhos -->
+<nav aria-label="Atalhos" class="grid grid-cols-3 gap-2 sm:gap-3">
+  @for (a of atalhos; track a.rota) {
+    <a
+      [routerLink]="a.rota"
+      class="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-lui-line bg-white/[0.025] px-2 text-center text-xs font-extrabold text-texto-2 transition-colors hover:border-neon/50 hover:bg-neon/10 hover:text-neon sm:flex-row sm:text-sm"
+    >
+      <lui-icone [nome]="a.icone" [tamanho]="18" />
+      {{ a.rotulo }}
+    </a>
+  }
+</nav>
+
+<div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <!-- Demanda do dia -->
+  <section id="demanda" aria-labelledby="titulo-demanda" class="min-w-0 scroll-mt-24">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 id="titulo-demanda" class="rotulo-secao">Demanda do dia</h2>
+      <button type="button" class="btn btn-secundario btn-sm" (click)="abrirNova()">
+        <lui-icone nome="Plus" [tamanho]="16" /> Nova tarefa
+      </button>
+    </div>
+
+    @switch (tarefas.estado()) {
+      @case ('erro') {
+        <div class="cartao">
+          <lui-estado-erro
+            [mensagem]="tarefas.erro() ?? ''"
+            (tentarNovamente)="tarefas.carregar()"
+          />
+        </div>
+      }
+      @case ('pronto') {
+        <p class="mb-2 text-xs font-semibold text-texto-3 md:hidden">
+          Deslize para ver as colunas. Segure um cartão para arrastá-lo.
+        </p>
+        <div
+          cdkDropListGroup
+          class="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 rolagem-fina rolagem-x-snap md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0"
+        >
+          @for (col of colunas; track col.status) {
+            <div
+              class="flex w-[82%] shrink-0 flex-col rounded-2xl border-t-2 p-2 sm:w-[60%] md:w-auto"
+              [style.border-color]="col.cor"
+              [style.background]="col.fundo"
+            >
+              <div class="flex items-center justify-between px-2 py-2">
+                <span
+                  class="flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+                  [style.color]="col.cor"
+                >
+                  <span class="size-2 rounded-full" [style.background]="col.cor"></span
+                  >{{ col.titulo }}
+                </span>
+                <span class="text-xs font-black text-texto-3">{{
+                  porStatus()[col.status].length
+                }}</span>
+              </div>
+              <ul
+                cdkDropList
+                [cdkDropListData]="col.status"
+                (cdkDropListDropped)="soltar($event)"
+                class="flex min-h-28 flex-1 flex-col gap-2"
+                [attr.aria-label]="'Tarefas: ' + col.titulo"
+              >
+                @for (t of porStatus()[col.status]; track t.id) {
+                  <li
+                    cdkDrag
+                    [cdkDragData]="t"
+                    [cdkDragStartDelay]="{ touch: 250, mouse: 0 }"
+                    class="cartao cursor-grab bg-lui-surface p-3 active:cursor-grabbing"
+                  >
+                    <div class="flex items-start gap-1">
+                      <p class="flex-1 pt-1.5 text-sm font-black leading-snug">{{ t.titulo }}</p>
+                      <button
+                        type="button"
+                        class="btn btn-fantasma btn-icone -mr-1 -mt-1 min-h-9 min-w-9"
+                        [attr.aria-label]="'Editar ' + t.titulo"
+                        (click)="abrirEdicao(t)"
+                      >
+                        <lui-icone nome="Pencil" [tamanho]="15" />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-fantasma btn-icone -mr-2 -mt-1 min-h-9 min-w-9 hover:!text-perigo"
+                        [attr.aria-label]="'Excluir ' + t.titulo"
+                        (click)="excluir(t)"
+                      >
+                        <lui-icone nome="Trash2" [tamanho]="15" />
+                      </button>
+                    </div>
+                    <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-lui-line pt-2 text-xs">
+                      <div>
+                        <dt class="text-[10px] font-black uppercase tracking-wider text-texto-3">
+                          Responsável
+                        </dt>
+                        <dd class="font-extrabold" [style.color]="col.cor">{{ t.responsavel }}</dd>
+                      </div>
+                      <div>
+                        <dt class="text-[10px] font-black uppercase tracking-wider text-texto-3">
+                          Prazo
+                        </dt>
+                        <dd class="font-extrabold">
+                          {{ dataLocal(t.prazo) | date: 'dd/MM/yyyy' }}
+                          @if (t.status !== 'concluido' && situacao(t.prazo) !== 'futuro') {
+                            <span
+                              class="ml-1 text-[10px] font-black uppercase"
+                              [class]="
+                                situacao(t.prazo) === 'atrasado' ? 'text-perigo' : 'text-ambar'
+                              "
+                              >{{ situacao(t.prazo) === 'atrasado' ? 'atrasada' : 'hoje' }}</span
+                            >
+                          }
+                        </dd>
+                      </div>
+                    </dl>
+                    <div class="mt-3">
+                      <label class="sr-only" [for]="'status-' + t.id"
+                        >Mover “{{ t.titulo }}” para</label
+                      >
+                      <select
+                        [id]="'status-' + t.id"
+                        class="campo min-h-10 py-0 text-xs"
+                        (change)="mover(t, $event)"
+                        (mousedown)="$event.stopPropagation()"
+                        (touchstart)="$event.stopPropagation()"
+                      >
+                        @for (c of colunas; track c.status) {
+                          <option [value]="c.status" [selected]="c.status === t.status">
+                            {{ c.titulo }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  </li>
+                } @empty {
+                  <li
+                    class="grid flex-1 place-items-center rounded-xl border border-dashed border-lui-line px-3 py-6 text-center text-xs font-bold text-texto-3"
+                  >
+                    Nenhuma tarefa aqui. Arraste um cartão para esta coluna.
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+      @default {
+        <div class="grid gap-3 md:grid-cols-3" aria-busy="true" aria-label="Carregando tarefas">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="flex flex-col gap-2 rounded-2xl border border-lui-line p-2">
+              <lui-esqueleto altura="1.5rem" class="w-1/2" />
+              <lui-esqueleto altura="7rem" />
+              <lui-esqueleto altura="7rem" />
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Prioridades do gestor -->
+  <section aria-labelledby="titulo-prioridades">
+    <h2 id="titulo-prioridades" class="rotulo-secao mb-3">Prioridades do gestor</h2>
+    <div class="cartao p-4">
+      @switch (prioridades.estado()) {
+        @case ('erro') {
+          <lui-estado-erro
+            [mensagem]="prioridades.erro() ?? ''"
+            (tentarNovamente)="prioridades.carregar()"
+          />
+        }
+        @case ('pronto') {
+          @if (prioridades.itens().length === 0) {
+            <lui-estado-vazio
+              icone="CheckCheck"
+              titulo="Nenhuma prioridade definida"
+              descricao="O gestor ainda não definiu prioridades para hoje."
+            />
+          } @else {
+            <div class="flex flex-col gap-5">
+              @for (n of niveis; track n.nivel) {
+                @if (prioridadesDo(n.nivel).length) {
+                  <div>
+                    <p
+                      class="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+                      [style.color]="n.cor"
+                    >
+                      <span class="size-2 rounded-full" [style.background]="n.cor"></span
+                      >{{ n.titulo }}
+                    </p>
+                    <ul class="flex flex-col gap-2">
+                      @for (p of prioridadesDo(n.nivel); track p.id) {
+                        <li
+                          class="rounded-xl border-l-2 bg-white/[0.03] px-3 py-2.5"
+                          [style.border-color]="n.cor"
+                        >
+                          <p class="text-sm font-extrabold">{{ p.titulo }}</p>
+                          @if (prioridadeEmEdicao() === p.id) {
+                            <form
+                              class="mt-2 flex items-center gap-1.5"
+                              (submit)="$event.preventDefault(); salvarResponsavel(p, resp.value)"
+                            >
+                              <label class="sr-only" [for]="'resp-' + p.id"
+                                >Responsável por “{{ p.titulo }}”</label
+                              >
+                              <input
+                                #resp
+                                luiAutofoco
+                                [id]="'resp-' + p.id"
+                                class="campo min-h-10 flex-1 text-sm"
+                                [value]="p.responsavel"
+                                list="sugestoes-responsavel"
+                                maxlength="60"
+                                placeholder="Nome do responsável"
+                                autocomplete="off"
+                                [disabled]="salvandoResponsavel()"
+                                (keydown.escape)="prioridadeEmEdicao.set(null)"
+                              />
+                              <button
+                                type="submit"
+                                class="btn btn-primario btn-icone min-h-10 min-w-10"
+                                aria-label="Salvar responsável"
+                                [disabled]="salvandoResponsavel()"
+                              >
+                                <lui-icone nome="Check" [tamanho]="16" />
+                              </button>
+                              <button
+                                type="button"
+                                class="btn btn-fantasma btn-icone min-h-10 min-w-10"
+                                aria-label="Cancelar edição"
+                                (click)="prioridadeEmEdicao.set(null)"
+                              >
+                                <lui-icone nome="X" [tamanho]="16" />
+                              </button>
+                            </form>
+                          } @else {
+                            <p
+                              class="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs font-bold text-texto-3"
+                            >
+                              <button
+                                type="button"
+                                class="-mx-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1 text-mint hover:bg-white/5"
+                                [attr.aria-label]="
+                                  'Alterar responsável por ' +
+                                  p.titulo +
+                                  ' (atual: ' +
+                                  (p.responsavel || 'nenhum') +
+                                  ')'
+                                "
+                                (click)="editarResponsavel(p)"
+                              >
+                                <lui-icone nome="User" [tamanho]="13" />
+                                {{ p.responsavel || 'Definir responsável' }}
+                                <lui-icone nome="Pencil" [tamanho]="12" class="opacity-70" />
+                              </button>
+                              <span>· até {{ dataLocal(p.prazo) | date: 'dd/MM' }}</span>
+                            </p>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              }
+            </div>
+          }
+        }
+        @default {
+          <div class="flex flex-col gap-3" aria-busy="true">
+            <lui-esqueleto altura="1rem" class="w-24" />
+            <lui-esqueleto altura="3.5rem" />
+            <lui-esqueleto altura="3.5rem" />
+            <lui-esqueleto altura="3.5rem" />
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>
+
+<datalist id="sugestoes-responsavel">
+  @for (nome of sugestoesResponsavel(); track nome) {
+    <option [value]="nome"></option>
+  }
+</datalist>
+
+<!-- Diálogo: nova / editar tarefa -->
+<lui-dialogo
+  [aberto]="dialogoAberto()"
+  [titulo]="editando() ? 'Editar tarefa' : 'Nova tarefa'"
+  (fechar)="dialogoAberto.set(false)"
+>
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="flex flex-col gap-4">
+    <div>
+      <label for="tarefa-titulo" class="campo-rotulo">Descrição</label>
+      <input
+        id="tarefa-titulo"
+        class="campo"
+        formControlName="titulo"
+        placeholder="Ex.: Conferir checklist da frota"
+        maxlength="120"
+      />
+      @if (invalido('titulo')) {
+        <p class="campo-erro">Descreva a tarefa.</p>
+      }
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="tarefa-resp" class="campo-rotulo">Responsável</label>
+        <input
+          id="tarefa-resp"
+          class="campo"
+          formControlName="responsavel"
+          placeholder="Nome"
+          maxlength="60"
+        />
+        @if (invalido('responsavel')) {
+          <p class="campo-erro">Informe o responsável.</p>
+        }
+      </div>
+      <div>
+        <label for="tarefa-prazo" class="campo-rotulo">Prazo</label>
+        <input id="tarefa-prazo" type="date" class="campo" formControlName="prazo" />
+        @if (invalido('prazo')) {
+          <p class="campo-erro">Informe o prazo.</p>
+        }
+      </div>
+    </div>
+    <div class="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button type="button" class="btn btn-fantasma" (click)="dialogoAberto.set(false)">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        <lui-icone nome="Save" [tamanho]="18" /> {{ salvando() ? 'Salvando…' : 'Salvar tarefa' }}
+      </button>
+    </div>
+  </form>
+</lui-dialogo>

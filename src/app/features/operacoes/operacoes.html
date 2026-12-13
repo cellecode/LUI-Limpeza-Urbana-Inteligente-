@@ -1,0 +1,272 @@
+<lui-cabecalho-pagina
+  sobrelinha="App tráfego"
+  titulo="Painel de operações"
+  descricao="Acompanhe a saída, o andamento e a conclusão das rotas do dia."
+>
+  <span class="text-xs font-bold text-texto-3" aria-live="polite">
+    @if (ops.sincronizadoEm(); as quando) {
+      Atualizado às {{ quando | date: 'HH:mm:ss' }}
+    }
+  </span>
+  <button
+    type="button"
+    class="btn btn-secundario btn-sm"
+    [disabled]="ops.carregando()"
+    (click)="ops.carregar()"
+  >
+    <lui-icone nome="RefreshCw" [tamanho]="16" /> Atualizar
+  </button>
+</lui-cabecalho-pagina>
+
+<!-- Totais -->
+<section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Totais do dia">
+  @for (col of colunas; track col.status) {
+    <div class="cartao p-4">
+      <p class="flex items-center gap-1.5 text-xs font-extrabold text-texto-2">
+        <lui-icone [nome]="col.icone" [tamanho]="14" [style.color]="col.cor" /> {{ col.titulo }}
+      </p>
+      @if (ops.estado() === 'pronto') {
+        <p class="mt-1 text-3xl font-black" [style.color]="col.cor">{{ totais()[col.status] }}</p>
+      } @else {
+        <lui-esqueleto altura="2.25rem" class="mt-1 w-10" />
+      }
+    </div>
+  }
+  <button
+    type="button"
+    class="cartao p-4 text-left transition-colors hover:border-perigo/50"
+    [attr.aria-pressed]="soAlertas()"
+    (click)="soAlertas.set(!soAlertas())"
+  >
+    <p class="flex items-center gap-1.5 text-xs font-extrabold text-texto-2">
+      <lui-icone nome="AlertTriangle" [tamanho]="14" class="text-perigo" /> Alertas
+      {{ soAlertas() ? '(filtrando)' : '' }}
+    </p>
+    @if (ops.estado() === 'pronto') {
+      <p class="mt-1 text-3xl font-black text-perigo">{{ totais().alertas }}</p>
+    } @else {
+      <lui-esqueleto altura="2.25rem" class="mt-1 w-10" />
+    }
+  </button>
+</section>
+
+<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+  <div class="relative sm:w-96">
+    <lui-icone
+      nome="Search"
+      [tamanho]="16"
+      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+    />
+    <input
+      #campo1
+      type="search"
+      class="campo pl-10"
+      placeholder="Buscar placa, motorista ou rota"
+      aria-label="Buscar operações"
+      [value]="busca()"
+      (input)="busca.set(campo1.value)"
+    />
+  </div>
+  <button
+    type="button"
+    class="chip self-start sm:self-auto"
+    [attr.aria-pressed]="soAlertas()"
+    (click)="soAlertas.set(!soAlertas())"
+  >
+    <lui-icone nome="AlertTriangle" [tamanho]="14" /> Somente com alerta
+  </button>
+</div>
+
+@switch (ops.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="ops.erro() ?? ''" (tentarNovamente)="ops.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (ops.itens().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="Activity"
+          titulo="Nenhuma operação hoje"
+          descricao="As rotas aparecem aqui quando os motoristas fazem check-in."
+        />
+      </div>
+    } @else if (filtradas().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Nenhuma operação encontrada"
+          descricao="Ajuste a busca ou remova o filtro de alertas."
+        >
+          <button type="button" class="btn btn-secundario" (click)="limpar()">
+            Limpar filtros
+          </button>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <div
+        class="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 rolagem-fina rolagem-x-snap md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0"
+      >
+        @for (col of colunas; track col.status) {
+          <section
+            class="flex w-[82%] shrink-0 flex-col rounded-2xl border-t-2 bg-white/[0.02] p-2 sm:w-[60%] md:w-auto"
+            [style.border-color]="col.cor"
+            [attr.aria-label]="col.titulo"
+          >
+            <h2
+              class="flex items-center justify-between px-2 py-2 text-xs font-black uppercase tracking-wider"
+              [style.color]="col.cor"
+            >
+              <span class="flex items-center gap-2"
+                ><lui-icone [nome]="col.icone" [tamanho]="14" /> {{ col.titulo }}</span
+              >
+              <span class="text-texto-3">{{ porStatus()[col.status].length }}</span>
+            </h2>
+            <ul class="flex flex-col gap-2">
+              @for (o of porStatus()[col.status]; track o.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="cartao w-full bg-lui-surface p-3 text-left transition-colors hover:border-lui-line-strong"
+                    [style.border-color]="o.alerta ? 'rgb(239 68 68 / 0.55)' : null"
+                    (click)="selecionadaId.set(o.id)"
+                    [attr.aria-label]="'Detalhes da operação ' + o.placa"
+                  >
+                    @if (o.alerta) {
+                      <span class="selo mb-2 text-perigo"
+                        ><lui-icone nome="AlertTriangle" [tamanho]="12" />
+                        {{ rotuloAlerta[o.alerta] }}</span
+                      >
+                    }
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="flex items-center gap-2">
+                        <span class="font-black tracking-wide">{{ o.placa }}</span>
+                        <span class="selo" [style.color]="corTipo[o.tipoVeiculo]">{{
+                          o.tipoVeiculo
+                        }}</span>
+                      </span>
+                      <span class="text-xs font-black" [style.color]="col.cor">{{
+                        o.horario
+                      }}</span>
+                    </span>
+                    <span class="mt-1 block text-sm font-bold text-texto-2">{{ o.motorista }}</span>
+                    <span class="mt-1 flex items-center gap-1 text-xs font-bold text-texto-3"
+                      ><lui-icone nome="MapPin" [tamanho]="12" /> {{ o.rota }}</span
+                    >
+                    @if (o.status !== 'checkin') {
+                      <span class="mt-3 block">
+                        <span class="mb-1 flex justify-between text-[11px] font-bold text-texto-3"
+                          ><span>Progresso da rota</span><span>{{ o.progresso }}%</span></span
+                        >
+                        <span class="relative block h-1.5 overflow-hidden rounded-full bg-white/10">
+                          <span
+                            class="block h-full rounded-full"
+                            [style.width.%]="o.progresso"
+                            [style.background]="o.alerta ? '#ef4444' : col.cor"
+                          ></span>
+                        </span>
+                      </span>
+                    }
+                  </button>
+                </li>
+              } @empty {
+                <li
+                  class="rounded-xl border border-dashed border-lui-line px-3 py-6 text-center text-xs font-bold text-texto-3"
+                >
+                  Nenhuma operação nesta etapa.
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  }
+  @default {
+    <div class="grid gap-3 md:grid-cols-3" aria-busy="true" aria-label="Carregando operações">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="flex flex-col gap-2 rounded-2xl border border-lui-line p-2">
+          <lui-esqueleto altura="1.5rem" class="w-1/2" /><lui-esqueleto
+            altura="7rem"
+          /><lui-esqueleto altura="7rem" />
+        </div>
+      }
+    </div>
+  }
+}
+
+<lui-dialogo
+  [aberto]="!!selecionada()"
+  [titulo]="selecionada() ? 'Operação ' + selecionada()!.placa : ''"
+  (fechar)="selecionadaId.set(null)"
+>
+  @if (selecionada(); as o) {
+    <dl class="grid grid-cols-2 gap-4 text-sm">
+      <div>
+        <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Motorista</dt>
+        <dd class="mt-0.5 font-black">{{ o.motorista }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Veículo</dt>
+        <dd class="mt-0.5 font-black">{{ o.placa }} · {{ o.tipoVeiculo }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Rota</dt>
+        <dd class="mt-0.5 font-black">{{ o.rota }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-black uppercase tracking-wider text-texto-3">Saída prevista</dt>
+        <dd class="mt-0.5 font-black">{{ o.horario }}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-5 rounded-xl border border-lui-line bg-white/[0.02] p-4">
+      <div
+        class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-texto-3"
+      >
+        <span>Situação informada pelo motorista</span>
+        <span [style.color]="corStatus(o.status)">{{ rotuloStatus(o.status) }}</span>
+      </div>
+      <div class="mt-3 flex justify-between text-xs font-bold text-texto-2">
+        <span>Progresso da rota</span><span>{{ o.progresso }}%</span>
+      </div>
+      <div
+        class="mt-1 h-2 overflow-hidden rounded-full bg-white/10"
+        role="progressbar"
+        [attr.aria-valuenow]="o.progresso"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Progresso da rota"
+      >
+        <div
+          class="h-full rounded-full"
+          [style.width.%]="o.progresso"
+          [style.background]="o.alerta ? '#ef4444' : corStatus(o.status)"
+        ></div>
+      </div>
+      <p class="mt-2 text-xs font-semibold text-texto-3">
+        Atualizado automaticamente pelo app do motorista.
+      </p>
+    </div>
+
+    <label for="alerta" class="campo-rotulo mt-5">Alerta</label>
+    <select id="alerta" class="campo" (change)="definirAlerta(o, $event)">
+      <option value="" [selected]="!o.alerta">Sem alerta</option>
+      <option value="atraso" [selected]="o.alerta === 'atraso'">Atraso</option>
+      <option value="acidente" [selected]="o.alerta === 'acidente'">Acidente</option>
+    </select>
+
+    <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        class="btn btn-secundario"
+        [disabled]="abrindoChat()"
+        (click)="conversar(o)"
+      >
+        <lui-icone nome="MessageCircle" [tamanho]="18" />
+        {{ abrindoChat() ? 'Abrindo…' : 'Falar com o motorista' }}
+      </button>
+    </div>
+  }
+</lui-dialogo>
