@@ -191,6 +191,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
+
+  // Terceira opção (Administrador) ocupa a linha de baixo.
+  .perfil-opt:nth-child(3) {
+    grid-column: 1 / -1;
+  }
 }
 
 .perfil-opt {

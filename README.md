@@ -1,6 +1,6 @@
 # LUI — Limpeza Urbana Inteligente
 
-Aplicação web do LUI com **dois perfis**: o **motorista** (app mobile da jornada) e o **agente de tráfego** (painel), em **Angular 22**: componentes standalone,
+Aplicação web do LUI com **três perfis**: o **motorista** (app mobile da jornada), o **agente de tráfego** (painel) e o **administrador** (administração operacional), em **Angular 22**: componentes standalone,
 signals, detecção de mudanças sem zone.js, Angular Router com lazy loading e Tailwind CSS 4.
 O projeto usa TypeScript e templates em modo estrito.
 
@@ -16,16 +16,17 @@ Requisito: Node.js 22.22+ ou 24.15+.
 
 ### Perfis
 
-O perfil do usuário (`Usuario.perfil`: `motorista` ou `agente-trafego`) define o layout e as rotas:
+O perfil do usuário (`Usuario.perfil`: `motorista`, `agente-trafego` ou `administrador`) define o layout e as rotas:
 
 | Perfil | Área | Layout |
 | --- | --- | --- |
 | Agente de tráfego | `/dashboard`, `/operacoes`, `/frota`, `/historico`, `/escalas`, `/chat`, `/notificacoes`, `/perfil` | `Shell` (menu lateral) |
 | Motorista | `/motorista` (início, `journey-flow`, `chat`, `mission-complete`, `perfil`) | Telas originais do app operação, em `src/app/motorista` |
+| Administrador | `/administracao` (visão geral, `usuarios`, `alertas`, `custos`, `horas-extras`, `tarefas`) | Tradução do projeto React de administração, em `src/app/administracao` (gráficos com Chart.js) |
 
 `perfilGuard` manda quem entra na área do outro perfil de volta para a própria tela inicial.
 
-### Como os dois perfis interagem
+### Como motorista e tráfego interagem
 
 | Motorista faz | Agente de tráfego vê |
 | --- | --- |
@@ -166,3 +167,8 @@ URLs virão do back-end.
 O build é estático. No servidor, configure o fallback de rotas para `index.html`
 (ex.: Nginx `try_files $uri /index.html;`, Netlify `/* /index.html 200`, Vercel `rewrites`).
 O app inclui `manifest.webmanifest` e ícones, então pode ser adicionado à tela inicial do celular.
+
+
+### Administração
+
+A área `/administracao` usa dados de exemplo em memória (sem API ainda) e ainda não conversa com os outros perfis. O CSS original fica em `src/administracao.css`; as diretivas `luiButton`, `luiBadge`, `luiInput`, `luiTextarea` e `luiLabel` (`src/app/administracao/ui/ui.ts`) reproduzem os componentes shadcn do original.

@@ -163,15 +163,19 @@ export function novoRegistroUsuario(
   senha: string,
   perfil: PerfilUsuario = 'agente-trafego',
 ): RegistroUsuario {
-  const motorista = perfil === 'motorista';
+  const rotulos: Record<PerfilUsuario, { nome: string; cargo: string }> = {
+    motorista: { nome: 'Motorista', cargo: 'Motorista Coletor' },
+    'agente-trafego': { nome: 'Agente de Tráfego', cargo: 'Agente de Tráfego' },
+    administrador: { nome: 'Administrador', cargo: 'Administrador' },
+  };
   return {
     usuario: {
       id: `u-${matricula}`,
       // O nome real virá do cadastro no back-end; pode ser editado em "Meu perfil".
-      nome: motorista ? `Motorista ${matricula}` : `Agente de Tráfego ${matricula}`,
+      nome: `${rotulos[perfil].nome} ${matricula}`,
       matricula,
       perfil,
-      cargo: motorista ? 'Motorista Coletor' : 'Agente de Tráfego',
+      cargo: rotulos[perfil].cargo,
       foto: null,
       nivel: 1,
       xp: 0,

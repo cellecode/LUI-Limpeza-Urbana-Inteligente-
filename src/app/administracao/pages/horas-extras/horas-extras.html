@@ -1,0 +1,20 @@
+<lui-cabecalho-secao
+  eyebrow="Gestão de jornada"
+  titulo="Horas extras por setor"
+  texto="Resumo do mês atual e comparação direta com o período anterior."
+/>
+<div class="admin-summary-strip">
+  @for (item of resumo; track item.rotulo) {
+    <div class="admin-summary-item" [style.--summary-color]="item.cor">
+      <p class="admin-summary-value">{{ item.valor }}</p>
+      <p class="admin-summary-label">{{ item.rotulo }}</p>
+    </div>
+  }
+</div>
+<div class="admin-card">
+  <p class="admin-card-title">Comparativo por setor</p>
+  <p class="admin-card-copy">Horas extras realizadas em fevereiro e março de 2026</p>
+  <div class="admin-chart">
+    <lui-grafico [config]="config" descricao="Horas extras por setor, mês anterior e atual" />
+  </div>
+</div>

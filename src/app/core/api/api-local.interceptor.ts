@@ -149,7 +149,9 @@ function rotear(req: HttpRequest<unknown>, caminho: string): unknown {
     if (!matricula || !senha) throw new ErroApi(400, 'Informe matrícula e senha.');
     let registro = db.usuarios.find((u) => u.usuario.matricula === matricula);
     if (!registro) {
-      const perfil: PerfilUsuario = corpo['perfil'] === 'motorista' ? 'motorista' : 'agente-trafego';
+      const pedido = corpo['perfil'];
+      const perfil: PerfilUsuario =
+        pedido === 'motorista' || pedido === 'administrador' ? pedido : 'agente-trafego';
       registro = novoRegistroUsuario(matricula, senha, perfil);
       db.usuarios.push(registro);
     } else {
@@ -181,6 +183,11 @@ function rotear(req: HttpRequest<unknown>, caminho: string): unknown {
       doMotorista.includes(recurso ?? '') ||
       (doMotoristaLeitura.includes(recurso ?? '') && m === 'GET');
     if (!liberado) throw new ErroApi(403, 'Sem permissão para acessar este recurso.');
+  } else if (perfil === 'administrador') {
+    // A área de administração ainda não usa a API (dados de exemplo no front-end).
+    if (!comum.includes(recurso ?? '')) {
+      throw new ErroApi(403, 'Sem permissão para acessar este recurso.');
+    }
   } else if (doMotorista.includes(recurso ?? '')) {
     throw new ErroApi(403, 'Recurso exclusivo do motorista.');
   }

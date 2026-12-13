@@ -66,6 +66,15 @@
             >
               Agente de tráfego
             </button>
+            <button
+              type="button"
+              class="perfil-opt"
+              [class.active]="perfil() === 'administrador'"
+              [attr.aria-pressed]="perfil() === 'administrador'"
+              (click)="perfil.set('administrador')"
+            >
+              Administrador
+            </button>
           </div>
         </div>
       }

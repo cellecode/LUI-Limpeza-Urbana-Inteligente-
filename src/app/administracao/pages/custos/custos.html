@@ -1,0 +1,20 @@
+<lui-cabecalho-secao
+  eyebrow="Controle financeiro"
+  titulo="Avarias × custo de manutenção"
+  texto="Impacto financeiro das ocorrências de frota nos últimos seis meses."
+/>
+<div class="admin-summary-strip">
+  @for (item of resumo; track item.rotulo) {
+    <div class="admin-summary-item" [style.--summary-color]="item.cor">
+      <p class="admin-summary-value">{{ item.valor }}</p>
+      <p class="admin-summary-label">{{ item.rotulo }}</p>
+    </div>
+  }
+</div>
+<div class="admin-card">
+  <p class="admin-card-title">Evolução financeira</p>
+  <p class="admin-card-copy">Quantidade de avarias e custo mensal em reais</p>
+  <div class="admin-chart">
+    <lui-grafico [config]="config" descricao="Avarias e custo de manutenção por mês" />
+  </div>
+</div>

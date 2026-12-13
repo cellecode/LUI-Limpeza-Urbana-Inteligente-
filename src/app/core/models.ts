@@ -2,7 +2,7 @@
 
 // ─── Sessão / usuário ──────────────────────────────────────────────────
 /** Perfil de acesso: define o layout e as rotas que o usuário enxerga. */
-export type PerfilUsuario = 'agente-trafego' | 'motorista';
+export type PerfilUsuario = 'agente-trafego' | 'motorista' | 'administrador';
 
 export interface Usuario {
   id: string;

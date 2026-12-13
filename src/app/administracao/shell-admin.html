@@ -1,0 +1,104 @@
+<div class="admin-shell">
+  <div class="admin-topbar">
+    <div class="admin-brand">
+      <button
+        luiButton
+        type="button"
+        class="admin-icon-button hidden md:inline-flex"
+        size="icon"
+        variant="outline"
+        aria-label="Abrir ou fechar menu"
+        (click)="alternarMenu()"
+      >
+        <svg lucideMenu></svg>
+      </button>
+      <div class="admin-brand-mark">
+        <lui-icone-menu [pagina]="paginaAtual()" [tamanho]="22" />
+      </div>
+      <div>
+        <p class="admin-eyebrow">LUI · Controle central</p>
+        <p class="admin-title">Administração Operacional</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span
+        luiBadge
+        class="hidden border-emerald-500/20 bg-emerald-500/10 text-emerald-200 sm:inline-flex"
+        variant="outline"
+      >
+        Sistema online
+      </span>
+      <button
+        luiButton
+        type="button"
+        class="admin-icon-button relative"
+        size="icon"
+        variant="outline"
+        aria-label="Notificações"
+      >
+        <svg lucideBellRing></svg>
+        <span
+          class="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-red-500 text-[9px] font-black text-white"
+        >
+          2
+        </span>
+      </button>
+      <button
+        luiButton
+        type="button"
+        class="admin-icon-button"
+        size="icon"
+        variant="outline"
+        aria-label="Sair da conta"
+        title="Sair da conta"
+        (click)="sair()"
+      >
+        <svg lucideLogOut></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+    <aside class="admin-sidebar" [class.is-closed]="!sidebarAberta()">
+      <nav class="admin-nav" aria-label="Menu administrativo">
+        @for (item of itens; track item.id) {
+          <a
+            luiButton
+            class="admin-nav-button"
+            variant="ghost"
+            [routerLink]="item.rota"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <lui-icone-menu [pagina]="item.id" [tamanho]="24" />
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+      <div class="mt-6 rounded-2xl border border-emerald-400/10 bg-emerald-400/5 p-4">
+        <svg lucideCircleDollarSign class="mb-2 text-emerald-300" [size]="22"></svg>
+        <p class="text-sm font-black text-white">Controle inteligente</p>
+        <p class="mt-1 text-xs font-semibold leading-relaxed text-white/40">
+          Dados operacionais reunidos para decisões mais rápidas.
+        </p>
+      </div>
+    </aside>
+    <main class="admin-main"><router-outlet /></main>
+  </div>
+
+  <nav class="admin-mobile-nav" aria-label="Navegação administrativa">
+    @for (item of itens; track item.id) {
+      <a
+        luiButton
+        class="admin-mobile-button"
+        variant="ghost"
+        [routerLink]="item.rota"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <lui-icone-menu [pagina]="item.id" [tamanho]="24" />
+        {{ item.curto }}
+      </a>
+    }
+  </nav>
+</div>

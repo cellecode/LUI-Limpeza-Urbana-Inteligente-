@@ -1,0 +1,46 @@
+<lui-cabecalho-secao
+  eyebrow="Central de alertas"
+  titulo="Notificações de acidentes"
+  texto="Canal exclusivo para ocorrências de acidente. Avarias e atrasos não aparecem nesta área."
+/>
+<div class="admin-card">
+  <div class="flex items-center justify-between gap-3 border-b border-emerald-100 pb-4 mb-4">
+    <div>
+      <p class="admin-card-title">Ocorrências recentes</p>
+      <p class="admin-card-copy">Atualização em tempo real da operação</p>
+    </div>
+    <span luiBadge [variant]="admin.acidentesPendentes() ? 'destructive' : 'outline'">
+      {{ admin.acidentesPendentes() }} não lido(s)
+    </span>
+  </div>
+  <div class="admin-alert-list">
+    @for (acidente of admin.acidentes(); track acidente.id) {
+      <div class="admin-alert">
+        <div class="admin-alert-icon">
+          <svg lucideTriangleAlert></svg>
+        </div>
+        <div>
+          <p class="admin-alert-title">{{ acidente.vehicle }} · {{ acidente.driver }}</p>
+          <p class="admin-alert-copy">
+            {{ acidente.place }} · {{ acidente.time }} · Gravidade
+            {{ acidente.severity.toLowerCase() }}
+          </p>
+        </div>
+        <button
+          luiButton
+          type="button"
+          class="admin-alert-action min-h-11 border-emerald-200 text-emerald-700"
+          variant="outline"
+          (click)="admin.alternarCiencia(acidente.id)"
+        >
+          @if (acidente.read) {
+            <svg lucideCircleCheck></svg>
+          } @else {
+            <svg lucideBellRing></svg>
+          }
+          {{ acidente.read ? 'Confirmado' : 'Confirmar ciência' }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

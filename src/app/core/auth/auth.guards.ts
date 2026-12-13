@@ -6,7 +6,9 @@ import { AuthService } from './auth.service';
 
 /** Tela inicial de cada perfil. */
 export function rotaInicial(perfil: PerfilUsuario | null | undefined): string {
-  return perfil === 'motorista' ? '/motorista' : '/dashboard';
+  if (perfil === 'motorista') return '/motorista';
+  if (perfil === 'administrador') return '/administracao';
+  return '/dashboard';
 }
 
 /** Protege as rotas privadas: sem sessão válida, vai para o login (guardando o destino). */

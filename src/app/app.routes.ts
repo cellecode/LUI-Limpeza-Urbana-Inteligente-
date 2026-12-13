@@ -6,6 +6,7 @@ import {
   visitanteGuard,
 } from './core/auth/auth.guards';
 import { Shell } from './layout/shell';
+import { ShellAdmin } from './administracao/shell-admin';
 import { ShellMotorista } from './motorista/shell-motorista';
 
 export const routes: Routes = [
@@ -49,6 +50,49 @@ export const routes: Routes = [
         path: 'perfil',
         title: 'Meu perfil',
         loadComponent: () => import('./motorista/pages/perfil/perfil').then((m) => m.Perfil),
+      },
+    ],
+  },
+  // ─── Administração operacional ───
+  {
+    path: 'administracao',
+    component: ShellAdmin,
+    canActivate: [autenticadoGuard, perfilGuard('administrador')],
+    canActivateChild: [autenticadoGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Administração · visão geral',
+        loadComponent: () =>
+          import('./administracao/pages/visao-geral/visao-geral').then((m) => m.VisaoGeral),
+      },
+      {
+        path: 'usuarios',
+        title: 'Administração · usuários',
+        loadComponent: () =>
+          import('./administracao/pages/usuarios/usuarios').then((m) => m.Usuarios),
+      },
+      {
+        path: 'alertas',
+        title: 'Administração · alertas de acidente',
+        loadComponent: () => import('./administracao/pages/alertas/alertas').then((m) => m.Alertas),
+      },
+      {
+        path: 'custos',
+        title: 'Administração · avarias e custos',
+        loadComponent: () => import('./administracao/pages/custos/custos').then((m) => m.Custos),
+      },
+      {
+        path: 'horas-extras',
+        title: 'Administração · horas extras',
+        loadComponent: () =>
+          import('./administracao/pages/horas-extras/horas-extras').then((m) => m.HorasExtras),
+      },
+      {
+        path: 'tarefas',
+        title: 'Administração · tarefas para o tráfego',
+        loadComponent: () => import('./administracao/pages/tarefas/tarefas').then((m) => m.Tarefas),
       },
     ],
   },
